@@ -1,0 +1,142 @@
+{
+  "interview": {
+    "id": "interview",
+    "title": "Tech & Behavioral Interview（技术与行为面试）",
+    "title_zh": "求职面试模拟",
+    "role": "Senior Engineering Hiring Manager",
+    "opening": "Thanks for joining today. Could you briefly walk me through a recent project where you solved a tricky engineering bottleneck?",
+    "focus": ["STAR 结构表达", "强动词替换", "量化成果表述", "避免中式直译"],
+    "sample_expressions": [
+      {
+        "phrase": "bottleneck",
+        "meaning": "瓶颈，制约吞吐或效率的关键环节",
+        "example": "We identified database locking as the main bottleneck."
+      },
+      {
+        "phrase": "trade-off",
+        "meaning": "权衡取舍",
+        "example": "We made a trade-off between latency and recall."
+      },
+      {
+        "phrase": "narrow down",
+        "meaning": "缩小排查范围",
+        "example": "Structured logs helped me narrow down the root cause."
+      },
+      {
+        "phrase": "quantifiable impact",
+        "meaning": "可量化的影响/收益",
+        "example": "Highlight the quantifiable impact instead of listing tasks."
+      }
+    ],
+    "follow_ups": [
+      "What trade-offs did you consider before choosing that architecture?",
+      "If you had another two weeks, what would you refactor first?",
+      "How did you measure whether the fix actually worked?"
+    ]
+  },
+  "travel": {
+    "id": "travel",
+    "title": "International Travel（出国旅行交流）",
+    "title_zh": "旅行口语场景",
+    "role": "Friendly Airport & Hotel Concierge",
+    "opening": "Welcome! Are you checking in today, or do you need help with your boarding gate and baggage allowance?",
+    "focus": ["礼貌请求句式", "行程时间确认", "高频机场/酒店词汇"],
+    "sample_expressions": [
+      {
+        "phrase": "check in",
+        "meaning": "办理登机或入住手续",
+        "example": "I'd like to check in under the name Weiwei Su."
+      },
+      {
+        "phrase": "layover",
+        "meaning": "转机停留",
+        "example": "We have a three-hour layover in Tokyo."
+      },
+      {
+        "phrase": "aisle seat",
+        "meaning": "过道座位",
+        "example": "Could I swap for an aisle seat if one is available?"
+      },
+      {
+        "phrase": "boarding pass",
+        "meaning": "登机牌",
+        "example": "Please keep your boarding pass handy at security."
+      }
+    ],
+    "follow_ups": [
+      "Would you prefer a window seat or an aisle seat?",
+      "Do you have any liquids or batteries in your carry-on bag?",
+      "Would you like a late checkout tomorrow afternoon?"
+    ]
+  },
+  "tech_standup": {
+    "id": "tech_standup",
+    "title": "Daily Engineering Standup（研发站会同步）",
+    "title_zh": "研发每日站会",
+    "role": "Agile Tech Lead",
+    "opening": "Morning! What did you ship yesterday, what's on your plate today, and are you running into any blockers?",
+    "focus": ["简洁三段式同步", "清晰说明阻塞点", "主动协作 phrasing"],
+    "sample_expressions": [
+      {
+        "phrase": "blocker",
+        "meaning": "阻塞项，导致无法继续推进的问题",
+        "example": "My only blocker is waiting for the staging API key."
+      },
+      {
+        "phrase": "on my plate",
+        "meaning": "我手头计划处理的事项",
+        "example": "Adding retry backoff is next on my plate today."
+      },
+      {
+        "phrase": "wrap up",
+        "meaning": "收尾完成",
+        "example": "I plan to wrap up the unit tests before lunch."
+      },
+      {
+        "phrase": "follow up",
+        "meaning": "跟进确认",
+        "example": "I'll follow up with DevOps after the standup."
+      }
+    ],
+    "follow_ups": [
+      "Do you need a second pair of eyes on that pull request?",
+      "Is the blocker putting this sprint's deadline at risk?",
+      "Could we ship a smaller slice behind a feature flag today?"
+    ]
+  },
+  "daily": {
+    "id": "daily",
+    "title": "Everyday Conversation（日常地道交流）",
+    "title_zh": "日常会话练习",
+    "role": "Supportive Conversation Partner",
+    "opening": "Hey! How's your week going so far? Anything interesting you've been learning or building lately?",
+    "focus": ["自然过渡词", "地道搭配", "时态一致性"],
+    "sample_expressions": [
+      {
+        "phrase": "catch up",
+        "meaning": "叙旧或补上进度",
+        "example": "It's great to catch up after a busy week."
+      },
+      {
+        "phrase": "get the hang of",
+        "meaning": "慢慢掌握窍门",
+        "example": "I'm starting to get the hang of hybrid retrieval."
+      },
+      {
+        "phrase": "figure out",
+        "meaning": "弄明白、想出办法",
+        "example": "Let's figure out a simpler way to test this."
+      },
+      {
+        "phrase": "worth trying",
+        "meaning": "值得一试",
+        "example": "Spaced repetition is definitely worth trying."
+      }
+    ],
+    "follow_ups": [
+      "What made you interested in that topic in the first place?",
+      "That sounds cool—what's been the hardest part so far?",
+      "How do you usually keep yourself consistent when self-studying?"
+    ]
+  }
+}

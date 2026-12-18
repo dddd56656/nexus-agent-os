@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pypdf for PDF ingestion
+        run: pip install "pypdf>=4.0"
+      - name: Run integration test suite
+        run: PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Run 5-in-1 cross-module demo
+        run: PYTHONDONTWRITEBYTECODE=1 python -m nexus.cli demo --out /tmp/nexus_demo
+      - name: Validate GPU fine-tuning dry-run config
+        run: python extensions/gpu_finetune/train_unsloth_qlora.py --config extensions/gpu_finetune/qlora_llama32_3b.yaml --dry-run

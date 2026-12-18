@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nexus-agent-os"
+version = "1.0.0"
+description = "Enterprise self-hosted AI digital employee & document intelligence platform uniting RAG, KG, DAG workflows, Sentinel radar, and PII-guarded LLM gateway on SQLite."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "苏炜炜", email = "sww1248002362@163.com" }]
+dependencies = [
+    "pypdf>=4.0",
+]
+
+[project.optional-dependencies]
+pptx = ["python-pptx>=0.6.23"]
+ocr = ["paddleocr>=2.7", "paddlepaddle>=2.6"]
+yaml = ["PyYAML>=6.0"]
+
+[project.scripts]
+nexus = "nexus.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["nexus*"]

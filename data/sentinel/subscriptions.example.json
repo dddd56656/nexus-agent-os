@@ -1,0 +1,47 @@
+{
+  "report": {
+    "title": "开源生态与 AI 工程每日研报",
+    "language": "zh",
+    "max_items_per_repo": 10,
+    "lookback_hours": 48,
+    "export_json": true
+  },
+  "github": {
+    "api_base": "https://api.github.com",
+    "repos": [
+      {
+        "full_name": "modelcontextprotocol/servers",
+        "track_issues": true,
+        "track_prs": true,
+        "track_releases": true,
+        "focus_labels": ["enhancement", "security", "bug", "breaking-change"]
+      },
+      {
+        "full_name": "langchain-ai/langgraph",
+        "track_issues": true,
+        "track_prs": true,
+        "track_releases": true,
+        "focus_labels": ["feat", "bug", "docs", "performance"]
+      },
+      {
+        "full_name": "ros-navigation/navigation2",
+        "track_issues": true,
+        "track_prs": true,
+        "track_releases": true,
+        "focus_labels": ["enhancement", "bug", "jazzy", "humble"]
+      }
+    ]
+  },
+  "hacker_news": {
+    "enabled": true,
+    "api_base": "https://hacker-news.firebaseio.com/v0",
+    "max_stories": 15,
+    "min_score": 80,
+    "keywords": ["agent", "mcp", "ros", "llm", "python", "sqlite", "open-source", "inference", "robotics"]
+  },
+  "schedule": {
+    "mode": "once",
+    "daily_utc": "01:00",
+    "interval_seconds": 3600
+  }
+}

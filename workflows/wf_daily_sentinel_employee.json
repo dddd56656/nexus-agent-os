@@ -1,0 +1,58 @@
+{
+  "id": "wf_daily_sentinel_employee",
+  "name": "24h 数字员工 · Sentinel 雷达增量日报",
+  "version": "1.0.0",
+  "description": "离线回放/实时抓取 GitHub & HN → SQLite 增量 Diff 去重 → 强制 PII 脱敏摘要 → .eml 预览邮件与 HMAC-SHA256 飞书签名卡片。",
+  "inputs": {
+    "mode": "offline",
+    "wave": 1,
+    "eml_filename": "sentinel_employee_brief.eml"
+  },
+  "schedule": { "cron": "0 9 * * *" },
+  "nodes": [
+    {
+      "id": "fetch_radar",
+      "type": "sentinel_fetch",
+      "name": "Sentinel 增量采集与 SQLite Diff",
+      "config": {
+        "mode": "{{input.mode}}",
+        "wave": "{{input.wave}}",
+        "send_real": false,
+        "eml_filename": "{{input.eml_filename}}"
+      }
+    },
+    {
+      "id": "brief_llm",
+      "type": "gateway_llm",
+      "name": "隐私网关生成简报要点",
+      "depends_on": ["fetch_radar"],
+      "config": {
+        "prompt": "Sentinel 雷达简报：新增 {{steps.fetch_radar.new_count}} 条，更新 {{steps.fetch_radar.updated_count}} 条，去重跳过 {{steps.fetch_radar.unchanged_count}} 条。值班通知联系人 ops@example.com / 13900139000。",
+        "system": "你是开源生态值班数字员工，简洁汇报增量变化。"
+      }
+    },
+    {
+      "id": "save_eml",
+      "type": "email_deliver",
+      "name": "归档日报 .eml 预览",
+      "depends_on": ["brief_llm"],
+      "config": {
+        "subject": "[Nexus 数字员工] Sentinel 日报 +{{steps.fetch_radar.new_count}} / ~{{steps.fetch_radar.updated_count}}",
+        "body": "{{steps.brief_llm.text}}\n\n---\n{{steps.fetch_radar.summary_markdown}}",
+        "eml_filename": "daily_sentinel_digest.eml",
+        "send_real": false
+      }
+    },
+    {
+      "id": "notify_signed",
+      "type": "webhook_notify",
+      "name": "HMAC-SHA256 签名飞书卡片推送",
+      "depends_on": ["save_eml"],
+      "config": {
+        "title": "Sentinel 每日增量雷达（+{{steps.fetch_radar.new_count}} / ~{{steps.fetch_radar.updated_count}}）",
+        "body": "{{steps.brief_llm.text}}",
+        "dry_run": true
+      }
+    }
+  ]
+}

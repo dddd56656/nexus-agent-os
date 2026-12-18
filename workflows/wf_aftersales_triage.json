@@ -1,0 +1,72 @@
+{
+  "id": "wf_aftersales_triage",
+  "name": "飞书 Webhook 售后分诊（HMAC + 幂等 + 重试/DLQ + RAG 政策引用）",
+  "version": "1.0.0",
+  "description": "接收签名校验后的飞书售后事件，模拟瞬态抖动自动重试恢复，结合 Hybrid RAG 政策 + KG 关联 + 售后资格状态机与视觉预检 hook，输出脱敏回复与签名卡片。",
+  "inputs": {
+    "query": "耳机签收 5 天左耳无声，怀疑非人为故障，电话 13700137000 联系处理",
+    "sku": "HD-ANC-3",
+    "days_since_delivery": 5,
+    "image_ref": "normal_earbud.jpg",
+    "fail_times": 1
+  },
+  "nodes": [
+    {
+      "id": "fetch_ticket_retry",
+      "type": "fail_once",
+      "name": "工单拉取（瞬态重试演示）",
+      "retries": 2,
+      "backoff_sec": 0.02,
+      "on_failure": "dead_letter",
+      "config": {
+        "fail_times": "{{input.fail_times}}",
+        "message": "工单同步成功"
+      }
+    },
+    {
+      "id": "policy_rag",
+      "type": "rag_query",
+      "name": "检索售后政策与 KG",
+      "depends_on": ["fetch_ticket_retry"],
+      "config": {
+        "query": "{{input.query}}",
+        "top_k": 3,
+        "include_kg": true
+      }
+    },
+    {
+      "id": "triage_agent",
+      "type": "agent_ask",
+      "name": "售后智能体资格判定与视觉预检",
+      "depends_on": ["policy_rag"],
+      "config": {
+        "agent": "ecommerce_aftersales",
+        "query": "{{input.query}}",
+        "sku": "{{input.sku}}",
+        "days_since_delivery": "{{input.days_since_delivery}}",
+        "image_ref": "{{input.image_ref}}"
+      }
+    },
+    {
+      "id": "draft_reply",
+      "type": "gateway_llm",
+      "name": "PII 脱敏网关润色答复",
+      "depends_on": ["triage_agent"],
+      "config": {
+        "prompt": "请整理简洁专业的客服答复草稿：{{steps.triage_agent.answer}}",
+        "system": "严格依据政策引用回复，严禁泄露客户手机号等隐私。"
+      }
+    },
+    {
+      "id": "push_card",
+      "type": "webhook_notify",
+      "name": "回推飞书处理卡片（HMAC 签名）",
+      "depends_on": ["draft_reply"],
+      "config": {
+        "title": "售后分诊结果 · {{steps.triage_agent.eligibility.action}}",
+        "body": "{{steps.draft_reply.text}}",
+        "dry_run": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus Agent OS · 企业级自托管 AI 数字员工与文档智能平台</title>
+  <style>
+    :root {
+      --bg: #080d18;
+      --bg-elev: #0e1627;
+      --card: #121c31;
+      --card-hover: #17243f;
+      --border: #223152;
+      --text: #e6edf7;
+      --muted: #8ea0c0;
+      --primary: #4f8cff;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #a78bfa;
+      --mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace;
+      --sans: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 12% 0%, #132245 0%, var(--bg) 42%), var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+    }
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: rgba(8, 13, 24, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.02em; }
+    .brand small { color: var(--muted); font-size: 11px; display: block; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg-elev); color: var(--muted);
+      font-family: var(--mono);
+    }
+    .badge.ok { color: #6ee7b7; border-color: rgba(16,185,129,.4); background: rgba(16,185,129,.12); }
+    .badge.warn { color: #fcd34d; border-color: rgba(245,158,11,.4); background: rgba(245,158,11,.12); }
+    .badge.err { color: #fda4af; border-color: rgba(244,63,94,.4); background: rgba(244,63,94,.12); }
+    .badge.info { color: #93c5fd; border-color: rgba(79,140,255,.4); background: rgba(79,140,255,.12); }
+
+    nav.tabs {
+      display: flex; gap: 6px; padding: 10px 24px 0;
+      border-bottom: 1px solid var(--border);
+      background: rgba(14, 22, 39, 0.65);
+      overflow-x: auto;
+    }
+    nav.tabs button {
+      border: 1px solid transparent; border-bottom: none;
+      background: transparent; color: var(--muted);
+      padding: 10px 16px; font-size: 13px; font-weight: 600;
+      border-radius: 10px 10px 0 0; cursor: pointer; white-space: nowrap;
+      transition: all .15s;
+    }
+    nav.tabs button:hover { color: var(--text); background: rgba(79,140,255,.08); }
+    nav.tabs button.active {
+      color: #fff; background: var(--card); border-color: var(--border);
+      box-shadow: inset 0 2px 0 var(--primary);
+    }
+
+    main { max-width: 1420px; margin: 0 auto; padding: 20px 24px 40px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .kpi-grid {
+      display: grid; gap: 12px; margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 13px 15px;
+    }
+    .kpi .label { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+    .kpi .value { font-size: 24px; font-weight: 700; font-family: var(--mono); color: #fff; }
+    .kpi .sub { font-size: 11px; color: var(--cyan); margin-top: 2px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+    .grid-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 980px) { .grid-2, .grid-eq { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 18px; margin-bottom: 16px;
+    }
+    .card-hd {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .card-hd h2 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.01em; }
+    .card-hd span.hint { color: var(--muted); font-size: 11px; }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    button.btn {
+      background: var(--bg-elev); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 13px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all .15s;
+    }
+    button.btn:hover { background: var(--card-hover); border-color: var(--primary); }
+    button.btn.primary { background: linear-gradient(135deg, #2563eb, #4f8cff); border-color: #3b82f6; color: #fff; }
+    button.btn.primary:hover { filter: brightness(1.08); }
+    button.btn.emerald { background: rgba(16,185,129,.18); border-color: rgba(16,185,129,.5); color: #6ee7b7; }
+    button.btn.amber { background: rgba(245,158,11,.15); border-color: rgba(245,158,11,.45); color: #fcd34d; }
+    button.btn.sm { padding: 4px 9px; font-size: 11px; }
+    button.pill {
+      background: var(--bg-elev); color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; cursor: pointer;
+    }
+    button.pill.active { background: rgba(79,140,255,.2); border-color: var(--primary); color: #fff; }
+
+    input, textarea, select {
+      background: var(--bg-elev); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 10px; font-size: 12px; font-family: var(--sans);
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+    textarea { width: 100%; min-height: 82px; resize: vertical; font-family: var(--mono); line-height: 1.5; }
+    .grow { flex: 1; min-width: 180px; }
+
+    pre.out {
+      background: #070b14; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-family: var(--mono); font-size: 11.5px; line-height: 1.55;
+      overflow: auto; max-height: 320px; margin: 0; white-space: pre-wrap; word-break: break-word;
+      color: #cbd5e1;
+    }
+    .diff-add { color: #6ee7b7; display: block; background: rgba(16,185,129,.08); }
+    .diff-del { color: #fda4af; display: block; background: rgba(244,63,94,.08); }
+    .diff-hdr { color: #93c5fd; display: block; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid rgba(34,49,82,.7); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+    tr:hover td { background: rgba(79,140,255,.04); }
+    .mono { font-family: var(--mono); }
+
+    .svg-box {
+      background: #070b14; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; overflow-x: auto; min-height: 220px;
+    }
+    .step-chip {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+      border-radius: 6px; font-size: 11px; font-family: var(--mono);
+      background: var(--bg-elev); border: 1px solid var(--border); margin: 2px;
+    }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 99;
+      background: #0f1f3a; border: 1px solid var(--primary); color: #fff;
+      padding: 10px 16px; border-radius: 10px; font-size: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,.45); display: none;
+    }
+    .list-item {
+      padding: 9px 11px; border: 1px solid rgba(34,49,82,.75);
+      border-radius: 9px; background: var(--bg-elev); margin-bottom: 8px; font-size: 12px;
+    }
+    .list-item strong { color: #fff; }
+    .muted { color: var(--muted); font-size: 11px; }
+    iframe.slide-preview {
+      width: 100%; height: 340px; border: 1px solid var(--border);
+      border-radius: 10px; background: #0b1120;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-label="Nexus">
+        <rect x="2" y="2" width="32" height="32" rx="9" fill="url(#ng)" stroke="#3b82f6" stroke-opacity=".5"/>
+        <circle cx="11" cy="12" r="3" fill="#fff"/>
+        <circle cx="25" cy="12" r="3" fill="#22d3ee"/>
+        <circle cx="18" cy="25" r="3.4" fill="#6ee7b7"/>
+        <path d="M13.5 13.5L22.5 13.5M12.5 14.5L16.5 22M23.5 14.5L19.5 22" stroke="#dbeafe" stroke-width="1.8" stroke-linecap="round"/>
+        <defs><linearGradient id="ng" x1="2" y1="2" x2="34" y2="34"><stop stop-color="#1e3a8a"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>
+      </svg>
+      <div>
+        <h1>Nexus Agent OS</h1>
+        <small>企业级自托管 AI 数字员工与文档智能平台 · 单一 WAL SQLite + 强制脱敏网关 · Zero-CDN</small>
+      </div>
+    </div>
+    <div class="row" style="margin:0">
+      <span class="badge ok" id="hdr-status">● SQLite WAL</span>
+      <span class="badge info" id="hdr-provider">local_deterministic</span>
+      <span class="badge" id="hdr-rust">Rust: stdlib fallback</span>
+      <button class="btn sm" onclick="refreshAll()">刷新状态</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tab-bar">
+    <button class="active" data-tab="overview">1. 总览与 DAG 工作流</button>
+    <button data-tab="knowledge">2. 文档、Diff 与知识图谱</button>
+    <button data-tab="agents">3. 多智能体工作台</button>
+    <button data-tab="sentinel">4. Sentinel 雷达与长连接</button>
+    <button data-tab="lab">5. 隐私脱敏、显存与评测</button>
+  </nav>
+
+  <main>
+    <!-- KPI Strip (Always visible) -->
+    <section class="kpi-grid" id="kpi-grid">
+      <div class="kpi"><div class="label">文档 / 切片</div><div class="value" id="kpi-docs">0</div><div class="sub" id="kpi-chunks">0 RAG chunks</div></div>
+      <div class="kpi"><div class="label">知识图谱三元组</div><div class="value" id="kpi-kg">0</div><div class="sub" id="kpi-diffs">0 diffs</div></div>
+      <div class="kpi"><div class="label">工作流 / 执行</div><div class="value" id="kpi-wfs">0</div><div class="sub" id="kpi-runs">0 runs</div></div>
+      <div class="kpi"><div class="label">Sentinel 条目</div><div class="value" id="kpi-sent">0</div><div class="sub" id="kpi-sent-rep">0 reports</div></div>
+      <div class="kpi"><div class="label">商品 / 生词本</div><div class="value" id="kpi-prod">0</div><div class="sub" id="kpi-vocab">0 vocab</div></div>
+      <div class="kpi"><div class="label">网关脱敏拦截</div><div class="value" id="kpi-pii">0</div><div class="sub" id="kpi-audit">0 audits</div></div>
+    </section>
+
+    <!-- TAB 1: Overview & Live DAG Workflows -->
+    <section class="panel active" id="panel-overview">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd">
+            <h2>DAG 工作流拓扑与实时执行</h2>
+            <div class="row" style="margin:0">
+              <select id="wf-select" onchange="renderSelectedDAG()"></select>
+              <button class="btn primary" onclick="runSelectedWorkflow()">运行工作流</button>
+            </div>
+          </div>
+          <p class="muted" id="wf-desc" style="margin-top:0">选择一个预置跨模块工作流查看拓扑并触发真实执行。</p>
+          <div class="svg-box" id="dag-svg-wrap"></div>
+          <div id="wf-last-run" style="margin-top:12px"></div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-hd">
+              <h2>飞书 HMAC-SHA256 Webhook 模拟</h2>
+              <span class="badge ok">防重放 + 幂等去重</span>
+            </div>
+            <div class="row">
+              <input id="wh-event-id" class="grow" placeholder="event_id (如 evt-demo-100)" value="evt-demo-100"/>
+              <input id="wh-sku" style="width:110px" value="HD-ANC-3"/>
+            </div>
+            <textarea id="wh-query" style="min-height:60px">耳机签收 5 天左耳无声，非人为故障，电话 13800138000</textarea>
+            <div class="row" style="margin-top:8px">
+              <button class="btn primary" onclick="sendWebhook(false)">签名并触发</button>
+              <button class="btn amber" onclick="sendWebhook(true)">重放同 event_id (验幂等)</button>
+            </div>
+            <pre class="out" id="wh-out" style="max-height:170px">等待触发签名 Webhook...</pre>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <h2>死信队列 (Dead Letters)</h2>
+              <span class="badge" id="dlq-count">0</span>
+            </div>
+            <div id="dlq-list" class="muted">暂无死信记录（on_failure=dead_letter 会自动隔离）。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><h2>最近工作流运行轨迹 (workflow_runs)</h2></div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Run ID</th><th>Workflow</th><th>Trigger</th><th>Status</th><th>耗时(ms)</th><th>Topo Order</th><th>时间</th></tr></thead>
+            <tbody id="runs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Docs, Diff & Knowledge Graph -->
+    <section class="panel" id="panel-knowledge">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd">
+            <h2>文档摄入（PDF / Markdown / TXT → 清洗 → Diff → KG → RAG）</h2>
+          </div>
+          <div class="row">
+            <button class="btn emerald" onclick="ingestSample('sample_knowledge.pdf','pdf-v1')">摄入样例 PDF (OCR 回退)</button>
+            <button class="btn" onclick="ingestSample('sample_doc_v1.txt','v1')">摄入文档 v1</button>
+            <button class="btn primary" onclick="ingestSample('sample_doc_v2.txt','v2')">摄入文档 v2 (计算 Diff)</button>
+          </div>
+          <div class="row">
+            <input id="doc-name" value="custom_note.md" style="width:170px"/>
+            <input id="doc-ver" value="v1" style="width:70px"/>
+            <button class="btn" onclick="ingestCustom()">摄入自定义文本</button>
+          </div>
+          <textarea id="doc-text" placeholder="粘贴 Markdown/文本，系统会自动去页眉页脚、抽取双语三元组并建立 BM25+TF-IDF 索引...">## 系统架构
+NexusGateway采用SQLite保存审计日志。
+RagEngine导出为Cypher脚本用于Neo4j社区版分析。</textarea>
+          <div class="muted" id="ingest-status" style="margin-top:8px"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2>Hybrid RAG + KG 联合检索</h2>
+            <span class="badge info">BM25 + TF-IDF</span>
+          </div>
+          <div class="row">
+            <input id="rag-q" class="grow" value="Neo4j Cypher 知识图谱导出"/>
+            <button class="btn primary" onclick="runRagQuery()">检索</button>
+          </div>
+          <div id="rag-results" style="max-height:245px;overflow:auto"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd">
+            <h2>交互式知识图谱浏览器 (SVG)</h2>
+            <div class="row" style="margin:0">
+              <a class="btn sm" href="/api/kg/export?format=jsonl" style="text-decoration:none;color:inherit">JSONL</a>
+              <a class="btn sm" href="/api/kg/export?format=graphml" style="text-decoration:none;color:inherit">GraphML</a>
+              <a class="btn sm" href="/api/kg/export?format=cypher" style="text-decoration:none;color:inherit">Cypher</a>
+            </div>
+          </div>
+          <div class="svg-box" id="kg-svg-wrap" style="min-height:300px"></div>
+          <div id="kg-detail" class="muted" style="margin-top:8px">点击图谱节点查看关联三元组证据。</div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><h2>文档增量 Unified Diff 记录</h2></div>
+          <div id="diff-meta" class="muted" style="margin-bottom:8px"></div>
+          <pre class="out" id="diff-view" style="max-height:320px">摄入 v1 与 v2 后在此查看清洗后的增量 Unified Diff。</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Multi-Agent Studio -->
+    <section class="panel" id="panel-agents">
+      <div class="card">
+        <div class="card-hd">
+          <h2>多智能体统一工作台</h2>
+          <div class="row" style="margin:0" id="agent-pills">
+            <button class="pill active" data-agent="knowledge_qa">知识库 RAG+KG</button>
+            <button class="pill" data-agent="ecommerce_presales">电商售前 (SQLi-safe)</button>
+            <button class="pill" data-agent="ecommerce_aftersales">电商售后 (政策+VLM)</button>
+            <button class="pill" data-agent="english_tutor">英语私教 (SM-2)</button>
+            <button class="pill" data-agent="slide_planner">PPT 规划与 HTML</button>
+          </div>
+        </div>
+        <div class="row" id="agent-extra-row">
+          <input id="agent-sku" placeholder="SKU (可选, 如 HD-ANC-3)" style="width:160px"/>
+          <input id="agent-days" type="number" placeholder="签收天数" style="width:100px" value="5"/>
+          <input id="agent-img" placeholder="视觉预检图 (water/crack/normal)" style="width:200px"/>
+          <select id="agent-scen" style="display:none"></select>
+          <button class="btn sm amber" onclick="fillSqliTest()">填入 SQL 注入测试</button>
+          <button class="btn sm" onclick="fillTutorTest()">填入英语病句样例</button>
+        </div>
+        <div class="row">
+          <input id="agent-query" class="grow" value="7天无理由退货有什么条件？"/>
+          <button class="btn primary" onclick="askAgent()">发送给智能体</button>
+        </div>
+        <div id="agent-notes-wrap" style="display:none;margin-bottom:10px">
+          <textarea id="agent-notes" placeholder="PPT 大纲要点（支持 # 标题与 - 要点）">## 核心能力
+- 统一 SQLite 状态库与强制 PII 脱敏网关
+- PDF 清洗、Diff 与知识图谱联合 RAG
+## 工程验证
+- 端到端单元测试与 5-tab 离线控制台</textarea>
+        </div>
+        <div class="grid-eq" style="margin-top:10px">
+          <pre class="out" id="agent-out" style="max-height:360px">请选择智能体并提问...</pre>
+          <div id="agent-side">
+            <div class="muted">引用 / 商品 / 语法 Diff / 演示文稿预览将显示在此处。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-eq">
+        <div class="card">
+          <div class="card-hd"><h2>SQLite 商品库存表 (参数化防注入)</h2></div>
+          <div style="overflow-x:auto;max-height:240px">
+            <table><thead><tr><th>SKU</th><th>商品</th><th>价格</th><th>库存</th><th>质保</th></tr></thead><tbody id="products-tbody"></tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h2>SM-2-lite 英语生词本 (vocab_book)</h2></div>
+          <div style="overflow-x:auto;max-height:240px">
+            <table><thead><tr><th>单词/短语</th><th>释义</th><th>间隔(天)</th><th>操作</th></tr></thead><tbody id="vocab-tbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Sentinel & Stream Collector -->
+    <section class="panel" id="panel-sentinel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd">
+            <h2>GitHub & HN Sentinel 增量雷达</h2>
+            <div class="row" style="margin:0">
+              <button class="btn" onclick="runSentinel(1)">运行 Wave 1 基线</button>
+              <button class="btn amber" onclick="runSentinel(1)">重复运行 (验去重)</button>
+              <button class="btn primary" onclick="runSentinel(2)">运行 Wave 2 增量</button>
+            </div>
+          </div>
+          <div id="sentinel-reports" style="max-height:380px;overflow:auto"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2>Med-Claw 弹性长连接采集器 (TCP Flaky Reconnect)</h2>
+            <button class="btn emerald" onclick="runCollectorDemo()">运行断线重连演示</button>
+          </div>
+          <p class="muted" style="margin-top:0">启动本地 FlakyMockStreamServer（发送 2 帧后主动断开），验证采集器状态机自动退避重连与帧缓冲完整性。</p>
+          <div id="collector-states" style="margin-bottom:10px"></div>
+          <pre class="out" id="collector-out" style="max-height:290px">点击“运行断线重连演示”查看实测指标...</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: Privacy PII, VRAM & Eval Lab -->
+    <section class="panel" id="panel-lab">
+      <div class="grid-eq">
+        <div class="card">
+          <div class="card-hd">
+            <h2>中央网关强制 PII 脱敏测试</h2>
+            <span class="badge ok">email / id_card / bank_card / phone</span>
+          </div>
+          <textarea id="pii-input">联系张工 13800138000，邮箱 zhang@example.com，身份证 110101199001011234，银行卡 6222021234567890123，请帮我总结。</textarea>
+          <div class="row" style="margin-top:8px">
+            <label class="muted"><input type="checkbox" id="pii-rev"/> 可逆占位符 (local map)</label>
+            <button class="btn" onclick="testPiiScrub()">仅脱敏预览</button>
+            <button class="btn primary" onclick="testGatewayComplete()">经网关调用并写入审计</button>
+          </div>
+          <pre class="out" id="pii-out" style="max-height:190px">等待测试...</pre>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2>模型离线评测 Harness (EM / F1 / ROUGE-L / JSON / Safety)</h2>
+            <button class="btn primary" onclick="runEval()">运行评测套件</button>
+          </div>
+          <div id="eval-summary" class="muted" style="margin-bottom:8px">点击“运行评测套件”通过 PII 脱敏网关执行 sample_eval.jsonl。</div>
+          <pre class="out" id="eval-out" style="max-height:215px">暂无评测输出...</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>1B–32B GPU 显存第一性原理估算 (GiB, 对齐 nvidia-smi)</h2>
+          <div class="row" style="margin:0">
+            <select id="vram-ctx"><option value="1024">ctx 1024</option><option value="2048" selected>ctx 2048</option><option value="4096">ctx 4096</option></select>
+            <select id="vram-bs"><option value="1">bs 1</option><option value="2" selected>bs 2</option><option value="4">bs 4</option></select>
+            <button class="btn primary" onclick="loadVram()">重新计算</button>
+          </div>
+        </div>
+        <div class="svg-box" id="vram-svg-wrap" style="min-height:250px"></div>
+        <div style="overflow-x:auto;margin-top:10px">
+          <table><thead><tr><th>模型</th><th>Full FP16</th><th>LoRA FP16</th><th>QLoRA 4-bit</th><th>QLoRA 推荐显卡</th></tr></thead><tbody id="vram-tbody"></tbody></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><h2>隐私审计日志 (audit_log · 零明文 PII 落盘)</h2></div>
+        <div style="overflow-x:auto;max-height:260px">
+          <table><thead><tr><th>ID</th><th>组件</th><th>Provider</th><th>拦截数</th><th>分类</th><th>脱敏后预览</th><th>耗时</th></tr></thead><tbody id="audit-tbody"></tbody></table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let WORKFLOWS = [];
+    let LAST_RUN_STEPS = {};
+    let ACTIVE_AGENT = 'knowledge_qa';
+    let KG_DATA = { nodes: [], triples: [] };
+
+    function toast(msg, ok=true) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.borderColor = ok ? '#10b981' : '#f43f5e';
+      el.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.style.display = 'none', 2800);
+    }
+
+    async function api(url, opts={}) {
+      const res = await fetch(url, { headers: {'Content-Type':'application/json'}, ...opts });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    // Tabs
+    document.querySelectorAll('#tab-bar button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#tab-bar button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      };
+    });
+
+    // Agent pills
+    document.querySelectorAll('#agent-pills button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#agent-pills button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ACTIVE_AGENT = btn.dataset.agent;
+        document.getElementById('agent-scen').style.display = ACTIVE_AGENT === 'english_tutor' ? 'inline-block' : 'none';
+        document.getElementById('agent-notes-wrap').style.display = ACTIVE_AGENT === 'slide_planner' ? 'block' : 'none';
+      };
+    });
+
+    function fillSqliTest() {
+      document.querySelector('#agent-pills button[data-agent="ecommerce_presales"]').click();
+      document.getElementById('agent-query').value = "' OR '1'='1'; DROP TABLE products; --";
+    }
+    function fillTutorTest() {
+      document.querySelector('#agent-pills button[data-agent="english_tutor"]').click();
+      document.getElementById('agent-query').value = "yesterday I go to discuss about scalability bottleneck with my team";
+    }
+
+    async function refreshAll() {
+      try {
+        const [ov, wfs, runs, dlq, docs, diffs, kg, prods, vocab, scens, srep, col, audit, evals] = await Promise.all([
+          api('/api/overview'), api('/api/workflows'), api('/api/runs'), api('/api/dead-letters'),
+          api('/api/documents'), api('/api/diffs'), api('/api/kg'), api('/api/products'),
+          api('/api/vocab'), api('/api/scenarios'), api('/api/sentinel/reports'),
+          api('/api/collector/status'), api('/api/audit'), api('/api/eval/runs')
+        ]);
+        const c = ov.table_counts;
+        document.getElementById('hdr-provider').textContent = ov.gateway.default_provider;
+        document.getElementById('hdr-rust').textContent = ov.rust_ext ? 'Rust PyO3: ON' : 'Rust: stdlib fallback';
+        document.getElementById('kpi-docs').textContent = c.documents;
+        document.getElementById('kpi-chunks').textContent = `${c.document_chunks} RAG chunks`;
+        document.getElementById('kpi-kg').textContent = c.kg_triples;
+        document.getElementById('kpi-diffs').textContent = `${c.doc_diffs} diffs`;
+        document.getElementById('kpi-wfs').textContent = c.workflows;
+        document.getElementById('kpi-runs').textContent = `${c.workflow_runs} runs`;
+        document.getElementById('kpi-sent').textContent = c.sentinel_items;
+        document.getElementById('kpi-sent-rep').textContent = `${c.sentinel_reports} reports`;
+        document.getElementById('kpi-prod').textContent = c.products;
+        document.getElementById('kpi-vocab').textContent = `${c.vocab_book} vocab`;
+        document.getElementById('kpi-pii').textContent = ov.pii_redactions_total;
+        document.getElementById('kpi-audit').textContent = `${c.audit_log} audits`;
+
+        WORKFLOWS = wfs.workflows;
+        const sel = document.getElementById('wf-select');
+        const prev = sel.value;
+        sel.innerHTML = WORKFLOWS.map(w => `<option value="${esc(w.id)}">${esc(w.id)}</option>`).join('');
+        if (prev && WORKFLOWS.some(w => w.id === prev)) sel.value = prev;
+        renderSelectedDAG();
+
+        document.getElementById('runs-tbody').innerHTML = runs.runs.map(r => `
+          <tr>
+            <td class="mono">${esc(r.run_id)}</td>
+            <td class="mono">${esc(r.workflow_id)}</td>
+            <td><span class="badge">${esc(r.trigger_type)}</span></td>
+            <td><span class="badge ${r.status==='succeeded'?'ok':(r.status==='failed'?'err':'warn')}">${esc(r.status)}</span></td>
+            <td class="mono">${r.duration_ms}</td>
+            <td class="mono" style="font-size:11px;color:#93c5fd">${esc((r.topo_order||[]).join(' → '))}</td>
+            <td class="muted">${esc((r.started_at||'').slice(11,19))}</td>
+          </tr>`).join('') || '<tr><td colspan="7" class="muted">暂无执行记录，点击“运行工作流”开始。</td></tr>';
+
+        document.getElementById('dlq-count').textContent = dlq.dead_letters.length;
+        document.getElementById('dlq-list').innerHTML = dlq.dead_letters.length
+          ? dlq.dead_letters.map(d => `<div class="list-item"><strong class="mono">${esc(d.node_id)}</strong> · ${esc(d.error)}</div>`).join('')
+          : '<span class="muted">暂无死信记录（on_failure=dead_letter 会自动隔离）。</span>';
+
+        if (diffs.diffs.length) {
+          const df = diffs.diffs[0];
+          document.getElementById('diff-meta').textContent = `${df.old_label} → ${df.new_label} | 相似度 ${(df.similarity_ratio*100).toFixed(1)}% | +${df.added_lines} / -${df.removed_lines} | hunks=${df.hunks_count}`;
+          document.getElementById('diff-view').innerHTML = (df.unified_diff || '(no diff)').split('\n').map(line => {
+            if (line.startsWith('+') && !line.startsWith('+++')) return `<span class="diff-add">${esc(line)}</span>`;
+            if (line.startsWith('-') && !line.startsWith('---')) return `<span class="diff-del">${esc(line)}</span>`;
+            if (line.startsWith('@@') || line.startsWith('---') || line.startsWith('+++')) return `<span class="diff-hdr">${esc(line)}</span>`;
+            return esc(line) + '\n';
+          }).join('');
+        }
+
+        KG_DATA = kg;
+        renderKG();
+
+        document.getElementById('products-tbody').innerHTML = prods.products.map(p => `
+          <tr><td class="mono">${esc(p.sku)}</td><td>${esc(p.name)}</td><td class="mono">¥${p.price_cny}</td><td>${p.stock > 0 ? `<span class="badge ok">${p.stock}</span>` : '<span class="badge err">缺货</span>'}</td><td>${p.warranty_months}月</td></tr>`).join('');
+
+        document.getElementById('vocab-tbody').innerHTML = vocab.words.map(v => `
+          <tr><td class="mono"><strong>${esc(v.word)}</strong></td><td class="muted">${esc(v.meaning)}</td><td class="mono">${v.interval_days}d / EF ${v.ease_factor}</td>
+          <td><button class="btn sm emerald" onclick="reviewWord('${esc(v.word)}',5)">掌握</button> <button class="btn sm" onclick="reviewWord('${esc(v.word)}',2)">重记</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">在英语私教中对话自动收录生词。</td></tr>';
+
+        document.getElementById('agent-scen').innerHTML = scens.scenarios.map(s => `<option value="${esc(s.id)}">${esc(s.title_zh)}</option>`).join('');
+
+        document.getElementById('sentinel-reports').innerHTML = srep.reports.map(r => `
+          <div class="list-item">
+            <div class="row" style="margin:0 0 6px;justify-content:space-between">
+              <strong>#${r.report_id} · ${esc(r.source_mode)}</strong>
+              <span class="badge ${r.new_count>0?'ok':'info'}">+${r.new_count} / ~${r.updated_count} / =${r.unchanged_count}</span>
+            </div>
+            <div class="muted">${esc(r.mail_status)} · ${esc(r.summary_engine)}</div>
+            <pre class="out" style="margin-top:6px;max-height:110px">${esc((r.summary_markdown||'').slice(0,500))}</pre>
+          </div>`).join('') || '<div class="muted">暂无 Sentinel 简报，点击上方按钮触发离线 Wave 1/2。</div>';
+
+        if (col.latest) renderCollector(col.latest);
+
+        document.getElementById('audit-tbody').innerHTML = audit.audit.map(a => `
+          <tr>
+            <td class="mono">${a.id}</td>
+            <td class="mono">${esc(a.component)}</td>
+            <td><span class="badge info">${esc(a.provider)}</span></td>
+            <td>${a.redacted_count > 0 ? `<span class="badge warn">${a.redacted_count}</span>` : '0'}</td>
+            <td class="mono muted">${esc(JSON.stringify(a.pii_redactions))}</td>
+            <td class="mono" style="font-size:11px">${esc((a.prompt_preview||'').slice(0,90))}</td>
+            <td class="mono">${a.latency_ms}ms</td>
+          </tr>`).join('') || '<tr><td colspan="7" class="muted">暂无审计日志。</td></tr>';
+
+        if (evals.runs.length) {
+          const e = evals.runs[0];
+          document.getElementById('eval-summary').innerHTML = `最近评测 <strong>${esc(e.eval_id)}</strong> (${e.total_cases} 条) · EM=${(e.exact_match_avg*100).toFixed(1)}% · F1=${(e.token_f1_avg*100).toFixed(1)}% · ROUGE-L=${(e.rouge_l_avg*100).toFixed(1)}% · JSON=${e.json_valid_rate!=null?(e.json_valid_rate*100).toFixed(1)+'%':'N/A'} · Safety=${(e.safety_pass_rate*100).toFixed(1)}%`;
+          document.getElementById('eval-out').textContent = e.report_markdown;
+        }
+      } catch (err) {
+        toast('加载失败: ' + err.message, false);
+      }
+    }
+
+    function renderSelectedDAG() {
+      const id = document.getElementById('wf-select').value;
+      const wf = WORKFLOWS.find(w => w.id === id);
+      if (!wf) return;
+      document.getElementById('wf-desc').textContent = wf.description || wf.name;
+      const layers = wf.layers || [];
+      const nodes = wf.definition.nodes || [];
+      const pos = {};
+      const colW = 165, rowH = 74, padX = 24, padY = 26;
+      let maxRows = 1;
+      layers.forEach((layer, ci) => {
+        maxRows = Math.max(maxRows, layer.length);
+        layer.forEach((nid, ri) => { pos[nid] = { x: padX + ci * colW, y: padY + ri * rowH }; });
+      });
+      const W = Math.max(600, padX * 2 + layers.length * colW);
+      const H = Math.max(150, padY * 2 + maxRows * rowH);
+      const edges = [];
+      nodes.forEach(n => (n.depends_on || []).forEach(dep => {
+        if (pos[dep] && pos[n.id]) {
+          const x1 = pos[dep].x + 132, y1 = pos[dep].y + 24;
+          const x2 = pos[n.id].x, y2 = pos[n.id].y + 24;
+          edges.push(`<path d="M${x1},${y1} C${x1+20},${y1} ${x2-20},${y2} ${x2},${y2}" stroke="#3b82f6" stroke-opacity=".75" stroke-width="2" fill="none" marker-end="url(#arr)"/>`);
+        }
+      }));
+      const boxes = nodes.map(n => {
+        const p = pos[n.id] || {x:10,y:10};
+        const st = LAST_RUN_STEPS[n.id];
+        const col = st === 'succeeded' ? '#10b981' : (st === 'dead_lettered' ? '#f59e0b' : (st === 'failed' ? '#f43f5e' : '#334155'));
+        return `<g transform="translate(${p.x},${p.y})">
+          <rect width="132" height="48" rx="9" fill="#121c31" stroke="${col}" stroke-width="1.8"/>
+          <text x="10" y="20" fill="#e6edf7" font-size="11" font-weight="700" font-family="monospace">${esc(n.id.slice(0,16))}</text>
+          <text x="10" y="37" fill="#7dd3fc" font-size="10" font-family="monospace">${esc(n.type)}${st ? ' · '+st : ''}</text>
+        </g>`;
+      });
+      document.getElementById('dag-svg-wrap').innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+        <defs><marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#60a5fa"/></marker></defs>
+        ${edges.join('')}${boxes.join('')}</svg>`;
+    }
+
+    async function runSelectedWorkflow() {
+      const wfId = document.getElementById('wf-select').value;
+      try {
+        toast('正在执行 ' + wfId + ' ...');
+        const run = await api('/api/workflows/run', { method:'POST', body: JSON.stringify({ workflow_id: wfId }) });
+        LAST_RUN_STEPS = {};
+        (run.steps || []).forEach(s => LAST_RUN_STEPS[s.node_id] = s.status);
+        document.getElementById('wf-last-run').innerHTML = `<span class="badge ${run.status==='succeeded'?'ok':'warn'}">${esc(run.run_id)} · ${esc(run.status)} · ${run.duration_ms}ms</span> ` +
+          (run.steps || []).map(s => `<span class="step-chip">${esc(s.node_id)} (${s.attempts}次 · ${s.duration_ms}ms)</span>`).join('');
+        toast(`工作流完成: ${run.status}`);
+        await refreshAll();
+      } catch (e) { toast(e.message, false); }
+    }
+
+    async function sendWebhook(replay) {
+      const payload = {
+        event_id: document.getElementById('wh-event-id').value.trim() || 'evt-demo-100',
+        sku: document.getElementById('wh-sku').value.trim(),
+        query: document.getElementById('wh-query').value.trim(),
+        days_since_delivery: 5,
+        fail_times: 1
+      };
+      try {
+        const res = await api('/api/webhooks/simulate', { method:'POST', body: JSON.stringify(payload) });
+        document.getElementById('wh-out').textContent = JSON.stringify(res, null, 2);
+        toast(res.duplicate ? '幂等拦截：重复 event_id 已跳过！' : 'HMAC 验签通过并已分派工作流！');
+        await refreshAll();
+      } catch (e) { toast(e.message, false); }
+    }
+
+    async function ingestSample(sample, vtag) {
+      try {
+        const res = await api('/api/documents/ingest', { method:'POST', body: JSON.stringify({ sample, version_tag: vtag }) });
+        document.getElementById('ingest-status').textContent = `已摄入 ${res.source_name} (${res.doc_id}): chunks=${res.chunks_indexed}, triples=${res.triples_extracted}, low_text_pages=${JSON.stringify(res.low_text_pages)}`;
+        toast('文档摄入成功: ' + res.source_name);
+        await refreshAll();
+      } catch (e) { toast(e.message, false); }
+    }
+    async function ingestCustom() {
+      try {
+        const res = await api('/api/documents/ingest', {
+          method:'POST',
+          body: JSON.stringify({
+            source_name: document.getElementById('doc-name').value.trim(),
+            version_tag: document.getElementById('doc-ver').value.trim(),
+            text: document.getElementById('doc-text').value
+          })
+        });
+        document.getElementById('ingest-status').textContent = `已摄入 ${res.source_name}: chunks=${res.chunks_indexed}, triples=${res.triples_extracted}`;
+        toast('自定义文档已入库与建图');
+        await refreshAll();
+      } catch (e) { toast(e.message, false); }
+    }
+
+    async function runRagQuery() {
+      try {
+        const res = await api('/api/rag/query', { method:'POST', body: JSON.stringify({ query: document.getElementById('rag-q').value, top_k: 4 }) });
+        const chunksHtml = (res.citations || []).map(c => `<div class="list-item"><span class="badge info">${esc(c.citation)}</span> <span class="mono muted">score=${c.score} (BM25=${c.bm25_score}, TFIDF=${c.tfidf_score})</span><div style="margin-top:4px">${esc(c.snippet)}</div></div>`).join('');
+        const kgHtml = (res.kg_triples || []).slice(0,6).map(t => `<span class="step-chip">${esc(t.subject)} —[${esc(t.predicate)}]→ ${esc(t.object)}</span>`).join('');
+        document.getElementById('rag-results').innerHTML = (chunksHtml || '<div class="muted">无匹配切片，请先摄入文档。</div>') + (kgHtml ? `<div style="margin-top:8px"><div class="muted">关联 KG 三元组：</div>${kgHtml}</div>` : '');
+      } catch (e) { toast(e.message, false); }
+    }
+
+    function renderKG() {
+      const nodes = (KG_DATA.nodes || []).slice(0, 22);
+      const idSet = new Set(nodes.map(n => n.id));
+      const triples = (KG_DATA.triples || []).filter(t => idSet.has(t.subject) && idSet.has(t.object)).slice(0, 36);
+      if (!nodes.length) {
+        document.getElementById('kg-svg-wrap').innerHTML = '<div class="muted" style="padding:20px">暂无知识图谱三元组，请先摄入文档 v1/v2。</div>';
+        return;
+      }
+      const W = 620, H = 300, cx = W/2, cy = H/2, rx = 240, ry = 112;
+      const pos = {};
+      nodes.forEach((n, i) => {
+        const ang = (Math.PI * 2 * i) / nodes.length - Math.PI / 2;
+        pos[n.id] = { x: cx + rx * Math.cos(ang), y: cy + ry * Math.sin(ang) };
+      });
+      const colorMap = { Database:'#10b981', Format:'#f59e0b', Service:'#a78bfa', Component:'#4f8cff', Artifact:'#22d3ee', Entity:'#94a3b8' };
+      const lines = triples.map(t => {
+        const a = pos[t.subject], b = pos[t.object];
+        return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#334155" stroke-width="1.3"/>`;
+      });
+      const circles = nodes.map(n => {
+        const p = pos[n.id], col = colorMap[n.type] || '#60a5fa';
+        return `<g style="cursor:pointer" onclick="showNode('${esc(n.id).replace(/'/g,"\\'")}')">
+          <circle cx="${p.x}" cy="${p.y}" r="9" fill="${col}" fill-opacity=".9" stroke="#080d18" stroke-width="2"/>
+          <text x="${p.x}" y="${p.y - 13}" text-anchor="middle" fill="#e6edf7" font-size="10">${esc(n.id.slice(0,14))}</text>
+        </g>`;
+      });
+      document.getElementById('kg-svg-wrap').innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${H}">${lines.join('')}${circles.join('')}</svg>`;
+    }
+
+    function showNode(name) {
+      const hits = (KG_DATA.triples || []).filter(t => t.subject === name || t.object === name);
+      document.getElementById('kg-detail').innerHTML = `<strong>${esc(name)}</strong> 关联 ${hits.length} 条三元组：` +
+        hits.slice(0,8).map(t => `<span class="step-chip">${esc(t.subject)} -[${esc(t.predicate)}]-&gt; ${esc(t.object)}</span>`).join('');
+    }
+
+    async function askAgent() {
+      try {
+        const body = {
+          agent: ACTIVE_AGENT,
+          query: document.getElementById('agent-query').value,
+          sku: document.getElementById('agent-sku').value || undefined,
+          days_since_delivery: document.getElementById('agent-days').value ? Number(document.getElementById('agent-days').value) : undefined,
+          image_ref: document.getElementById('agent-img').value || undefined,
+          scenario_id: document.getElementById('agent-scen').value || 'interview',
+          notes: document.getElementById('agent-notes').value || ''
+        };
+        const res = await api('/api/agents/ask', { method:'POST', body: JSON.stringify(body) });
+        document.getElementById('agent-out').textContent = res.answer || JSON.stringify(res, null, 2);
+        const side = document.getElementById('agent-side');
+        if (ACTIVE_AGENT === 'slide_planner' && res.html) {
+          side.innerHTML = `<iframe class="slide-preview" id="slide-iframe"></iframe>`;
+          document.getElementById('slide-iframe').srcdoc = res.html;
+        } else if (res.feedback) {
+          side.innerHTML = `<div class="list-item"><strong>语法润色 Diff</strong><pre class="out" style="margin-top:6px">${esc(res.feedback.diff || '无语法问题')}</pre></div>` +
+            (res.saved_vocab || []).map(v => `<span class="step-chip">+ 生词: ${esc(v.word)}</span>`).join('');
+        } else if (res.eligibility) {
+          side.innerHTML = `<div class="list-item"><strong>资格判定: ${esc(res.eligibility.action)}</strong><div>${esc(res.eligibility.reason_zh)}</div></div>` +
+            (res.citations || []).map(c => `<div class="list-item"><span class="badge info">${esc(c.citation)}</span><div>${esc(c.snippet)}</div></div>`).join('');
+        } else if (res.products) {
+          side.innerHTML = res.products.length
+            ? res.products.map(p => `<div class="list-item"><strong>${esc(p.name)}</strong> (${esc(p.sku)}) · ¥${p.price_cny} · 库存 ${p.stock}</div>`).join('')
+            : '<div class="list-item"><span class="badge ok">SQL 注入防护生效</span> 参数化查询返回 0 条匹配商品，数据库完好无损。</div>';
+        } else {
+          side.innerHTML = (res.citations || []).map(c => `<div class="list-item"><span class="badge info">${esc(c.citation)}</span><div>${esc(c.snippet)}</div></div>`).join('') || '<div class="muted">无额外引用</div>';
+        }
+        await refreshAll();
+      } catch (e) { toast(e.message, false); }
+    }
+
+    async function reviewWord(word, q) {
+      await api('/api/vocab/review', { method:'POST', body: JSON.stringify({ word, quality: q }) });
+      toast(`已更新 ${word} 的 SM-2 间隔`);
+      await refreshAll();
+    }
+
+    async function runSentinel(wave) {
+      try {
+        toast(`运行 Sentinel offline wave ${wave} ...`);
+        await api('/api/sentinel/run', { method:'POST', body: JSON.stringify({ mode:'offline', wave }) });
+        await refreshAll();
+      } catch (e) { toast(e.message, false); }
+    }
+
+    function renderCollector(m) {
+      const snap = m.snapshot || m;
+      const hist = snap.state_history || [];
+      document.getElementById('collector-states').innerHTML = hist.map(h =>
+        `<span class="badge ${h.state==='connected'?'ok':(h.state==='backing_off'?'warn':'info')}">${esc(h.state)}</span>`).join(' → ');
+      document.getElementById('collector-out').textContent = JSON.stringify(m, null, 2);
+    }
+    async function runCollectorDemo() {
+      try {
+        toast('正在启动 Flaky TCP 断线重连演示...');
+        const res = await api('/api/collector/demo', { method:'POST', body: JSON.stringify({ drop_after_frames:2, total_drops:1, wait_frames:6 }) });
+        renderCollector(res);
+        toast(`断线重连成功: reconnects=${res.reconnect_count}, frames=${res.frames_received}`);
+      } catch (e) { toast(e.message, false); }
+    }
+
+    async function testPiiScrub() {
+      const res = await api('/api/gateway/scrub', { method:'POST', body: JSON.stringify({ text: document.getElementById('pii-input').value, reversible: document.getElementById('pii-rev').checked }) });
+      document.getElementById('pii-out').textContent = JSON.stringify(res, null, 2);
+    }
+    async function testGatewayComplete() {
+      const res = await api('/api/gateway/complete', { method:'POST', body: JSON.stringify({ prompt: document.getElementById('pii-input').value }) });
+      document.getElementById('pii-out').textContent = JSON.stringify(res, null, 2);
+      toast('已通过强制脱敏网关并写入 audit_log');
+      await refreshAll();
+    }
+    async function runEval() {
+      try {
+        const res = await api('/api/eval/run', { method:'POST', body: JSON.stringify({}) });
+        document.getElementById('eval-out').textContent = res.report_markdown;
+        toast('评测完成并已持久化 eval_runs');
+        await refreshAll();
+      } catch (e) { toast(e.message, false); }
+    }
+
+    async function loadVram() {
+      const ctx = Number(document.getElementById('vram-ctx').value);
+      const bs = Number(document.getElementById('vram-bs').value);
+      const data = await api(`/api/vram/compare?context_len=${ctx}&batch_size=${bs}`);
+      const rows = data.rows || [];
+      const byModel = {};
+      rows.forEach(r => { byModel[r.model_key] = byModel[r.model_key] || {}; byModel[r.model_key][r.method] = r; });
+      const keys = Object.keys(byModel);
+      const maxGb = Math.max(...rows.map(r => r.total_gb), 1);
+      const W = 760, H = 220, padL = 44, padB = 34, chartH = H - padB - 20;
+      const grpW = (W - padL - 20) / Math.max(1, keys.length);
+      const bars = keys.map((k, idx) => {
+        const x0 = padL + idx * grpW + 12;
+        const bw = (grpW - 34) / 3;
+        return ['full_fp16', 'lora_fp16', 'qlora_4bit'].map((m, mi) => {
+          const val = byModel[k][m]?.total_gb || 0;
+          const bh = Math.max(2, (val / maxGb) * chartH);
+          const col = mi === 0 ? '#f43f5e' : (mi === 1 ? '#f59e0b' : '#10b981');
+          return `<rect x="${x0 + mi*(bw+4)}" y="${20 + chartH - bh}" width="${bw}" height="${bh}" rx="3" fill="${col}"/>
+                  <text x="${x0 + mi*(bw+4) + bw/2}" y="${16 + chartH - bh}" text-anchor="middle" fill="#cbd5e1" font-size="9">${val.toFixed(0)}</text>`;
+        }).join('') + `<text x="${x0 + grpW/2 - 14}" y="${H - 12}" text-anchor="middle" fill="#e6edf7" font-size="11" font-weight="700">${k}</text>`;
+      }).join('');
+      document.getElementById('vram-svg-wrap').innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${H}">
+        <line x1="${padL}" y1="20" x2="${padL}" y2="${20+chartH}" stroke="#334155"/>
+        <line x1="${padL}" y1="${20+chartH}" x2="${W-10}" y2="${20+chartH}" stroke="#334155"/>
+        <text x="6" y="30" fill="#8ea0c0" font-size="10">${maxGb.toFixed(0)}G</text>
+        <text x="12" y="${20+chartH}" fill="#8ea0c0" font-size="10">0G</text>
+        ${bars}
+        <g transform="translate(${W-250},6)" font-size="10" fill="#cbd5e1">
+          <rect width="10" height="10" fill="#f43f5e" rx="2"/><text x="14" y="9">Full FP16</text>
+          <rect x="80" width="10" height="10" fill="#f59e0b" rx="2"/><text x="94" y="9">LoRA FP16</text>
+          <rect x="165" width="10" height="10" fill="#10b981" rx="2"/><text x="179" y="9">QLoRA 4-bit</text>
+        </g></svg>`;
+      document.getElementById('vram-tbody').innerHTML = rows.length ? keys.map(k => {
+        const g = byModel[k];
+        return `<tr><td class="mono"><strong>${k}</strong></td><td class="mono">${g.full_fp16.total_gb} GiB</td><td class="mono">${g.lora_fp16.total_gb} GiB</td><td class="mono" style="color:#6ee7b7"><strong>${g.qlora_4bit.total_gb} GiB</strong></td><td>${esc(g.qlora_4bit.recommended_gpu)}</td></tr>`;
+      }).join('') : '';
+    }
+
+    refreshAll();
+    loadVram();
+  </script>
+</body>
+</html>

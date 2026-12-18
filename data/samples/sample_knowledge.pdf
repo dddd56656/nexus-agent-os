@@ -1,0 +1,128 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 6 0 R >> >> /Contents 7 0 R >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 6 0 R >> >> /Contents 8 0 R >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im1 11 0 R >> >> /Contents 9 0 R >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+7 0 obj
+<< /Length 790 >>
+stream
+BT
+/F1 9 Tf
+1 0 0 1 72 760 Tm
+(OmniDocs Synthetic Architecture Spec - Confidential Lab Copy) Tj
+/F1 16 Tf
+1 0 0 1 72 720 Tm
+(1. Pipeline Overview) Tj
+/F1 11 Tf
+1 0 0 1 72 690 Tm
+(OmniDocs uses pypdf for page-by-page PDF text extraction.) Tj
+/F1 11 Tf
+1 0 0 1 72 670 Tm
+(The extractor computes SHA-256 hashes for cache manifests.) Tj
+/F1 11 Tf
+1 0 0 1 72 640 Tm
+(- Page-level low-text detection flags scanned pages) Tj
+/F1 11 Tf
+1 0 0 1 72 622 Tm
+(- Embedded images record dimensions and digest metadata) Tj
+/F1 11 Tf
+1 0 0 1 72 592 Tm
+(Module      Role               Runtime) Tj
+/F1 11 Tf
+1 0 0 1 72 574 Tm
+(Extractor   PDF text parsing   pypdf) Tj
+/F1 11 Tf
+1 0 0 1 72 556 Tm
+(Cleaner     Boilerplate diff   stdlib) Tj
+/F1 9 Tf
+1 0 0 1 72 50 Tm
+(Page 1 of 3 - OmniDocs Demo Fixture) Tj
+ET
+
+endstream
+endobj
+8 0 obj
+<< /Length 664 >>
+stream
+BT
+/F1 9 Tf
+1 0 0 1 72 760 Tm
+(OmniDocs Synthetic Architecture Spec - Confidential Lab Copy) Tj
+/F1 16 Tf
+1 0 0 1 72 720 Tm
+(2. Knowledge Graph Export) Tj
+/F1 11 Tf
+1 0 0 1 72 690 Tm
+(TripleExtractor exports to JSONL, GraphML, and Cypher scripts.) Tj
+/F1 11 Tf
+1 0 0 1 72 670 Tm
+(Celery worker runs on Redis for distributed OCR queues.) Tj
+/F1 11 Tf
+1 0 0 1 72 640 Tm
+(Neo4j Community stores Entity nodes and RELATION edges.) Tj
+/F1 10 Tf
+1 0 0 1 72 608 Tm
+(from omnidocs.pdf_extractor import extract_pdf) Tj
+/F1 10 Tf
+1 0 0 1 72 592 Tm
+(doc = extract_pdf\('samples/sample_knowledge.pdf'\)) Tj
+/F1 9 Tf
+1 0 0 1 72 50 Tm
+(Page 2 of 3 - OmniDocs Demo Fixture) Tj
+ET
+
+endstream
+endobj
+9 0 obj
+<< /Length 34 >>
+stream
+q
+240 0 0 120 72 540 cm
+/Im1 Do
+Q
+
+endstream
+endobj
+10 0 obj
+<< /Title (OmniDocs Synthetic Knowledge Fixture) /Author (Su Weiwei) >>
+endobj
+11 0 obj
+<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length 12 >>
+stream
+:_-Ç†FZx“⁄‚
+endstream
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000133 00000 n 
+0000000259 00000 n 
+0000000385 00000 n 
+0000000516 00000 n 
+0000000586 00000 n 
+0000001427 00000 n 
+0000002142 00000 n 
+0000002226 00000 n 
+0000002314 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R /Info 10 0 R >>
+startxref
+2470
+%%EOF

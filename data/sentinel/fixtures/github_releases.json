@@ -1,0 +1,24 @@
+[
+  {
+    "repo": "modelcontextprotocol/servers",
+    "id": 8801001,
+    "tag_name": "2026.12.15",
+    "name": "MCP Reference Servers 2026.12.15",
+    "html_url": "https://github.com/modelcontextprotocol/servers/releases/tag/2026.12.15",
+    "published_at": "2026-12-15T18:00:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": "Adds structured error codes for tool timeout failures, tightens filesystem root validation, and refreshes Python/TypeScript transport examples."
+  },
+  {
+    "repo": "langchain-ai/langgraph",
+    "id": 8801002,
+    "tag_name": "v0.4.2",
+    "name": "langgraph v0.4.2",
+    "html_url": "https://github.com/langchain-ai/langgraph/releases/tag/v0.4.2",
+    "published_at": "2026-12-17T21:30:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": "Includes batched SQLite checkpoint writes, improved streaming backpressure diagnostics, and fixes a resume ordering edge case on nested subgraphs."
+  }
+]

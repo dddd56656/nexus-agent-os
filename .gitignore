@@ -1,0 +1,27 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Runtime SQLite & generated demo outputs
+*.db
+*.db-wal
+*.db-shm
+*.eml
+.nexus_out/
+demo_output/
+output/
+
+# Secrets & local env
+.env
+.env.local
+
+# Rust build artifacts
+extensions/rust_ext/target/
+
+# OS noise
+Thumbs.db
+.DS_Store

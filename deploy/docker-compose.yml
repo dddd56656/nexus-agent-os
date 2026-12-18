@@ -1,0 +1,78 @@
+# Multi-service production-style blueprint for Nexus Agent OS.
+# Single-host evaluation does NOT need Docker — run `python -m nexus.cli demo` or `serve` directly.
+
+services:
+  nexus-os:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: nexus-agent-os
+    ports:
+      - "8780:8780"
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      NEXUS_WEBHOOK_SECRET: ${NEXUS_WEBHOOK_SECRET:-nexus-dev-secret-change-me}
+    volumes:
+      - nexus_data:/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: nexus-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    profiles: ["scale"]
+
+  celery-worker:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: nexus-celery-worker
+    command: ["python", "-c", "print('Optional Celery worker blueprint: install celery[redis] to enable distributed OCR/DAG queues')"]
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+    depends_on:
+      redis:
+        condition: service_healthy
+    profiles: ["scale"]
+
+  neo4j:
+    image: neo4j:5-community
+    container_name: nexus-neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: ${NEO4J_AUTH:-neo4j/nexus_local_dev}
+    volumes:
+      - neo4j_data:/data
+      - nexus_data:/var/lib/neo4j/import:ro
+    profiles: ["scale"]
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: nexus-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    profiles: ["gpu"]
+
+volumes:
+  nexus_data:
+  redis_data:
+  neo4j_data:
+  ollama_data:

@@ -1,0 +1,133 @@
+[
+  {
+    "sku": "KB-87-PRO",
+    "name": "Aurora 87 无线三模机械键盘",
+    "category": "keyboard",
+    "price_cny": 399.0,
+    "stock": 42,
+    "warranty_months": 24,
+    "hygiene_sealed": false,
+    "specs": {
+      "layout": "87键 TKL",
+      "switch": "热插拔线性灰木轴 V4",
+      "connection": "蓝牙5.3 / 2.4G / Type-C 有线",
+      "battery": "4000mAh（关灯约 120 小时）",
+      "weight_g": 890
+    },
+    "highlights": "Gasket 结构消音填充，兼容 macOS 与 Windows 双系统切换"
+  },
+  {
+    "sku": "KB-68-LITE",
+    "name": "Breeze 68 便携矮轴机械键盘",
+    "category": "keyboard",
+    "price_cny": 269.0,
+    "stock": 18,
+    "warranty_months": 24,
+    "hygiene_sealed": false,
+    "specs": {
+      "layout": "68键紧凑",
+      "switch": "凯华矮茶轴",
+      "connection": "蓝牙5.2 / Type-C 有线",
+      "battery": "2000mAh",
+      "weight_g": 460
+    },
+    "highlights": "轻薄便携，适合出差与平板移动办公"
+  },
+  {
+    "sku": "HD-ANC-3",
+    "name": "QuietWave Pro 主动降噪真无线耳机",
+    "category": "audio",
+    "price_cny": 499.0,
+    "stock": 65,
+    "warranty_months": 12,
+    "hygiene_sealed": true,
+    "specs": {
+      "anc_db": "48dB 混合主动降噪",
+      "codec": "LDAC / AAC / SBC",
+      "battery": "单次 8 小时 / 综合 36 小时",
+      "waterproof": "IPX4",
+      "driver": "11mm 动圈"
+    },
+    "highlights": "通透模式自然，三麦通话降噪，属贴身卫生密封品类"
+  },
+  {
+    "sku": "SPK-MINI-2",
+    "name": "PocketSound 2 便携蓝牙音箱",
+    "category": "audio",
+    "price_cny": 189.0,
+    "stock": 0,
+    "warranty_months": 12,
+    "hygiene_sealed": false,
+    "specs": {
+      "power_w": "12W 全频",
+      "battery": "14 小时续航",
+      "waterproof": "IP67 防尘防水",
+      "connection": "蓝牙5.3 / TWS 立体声"
+    },
+    "highlights": "当前缺货，预计 5 个工作日后补货"
+  },
+  {
+    "sku": "DOCK-11IN1",
+    "name": "HubForge 11合1 雷电兼容扩展坞",
+    "category": "accessory",
+    "price_cny": 329.0,
+    "stock": 27,
+    "warranty_months": 24,
+    "hygiene_sealed": false,
+    "specs": {
+      "video": "双 4K@60Hz HDMI/DP（Windows MST）",
+      "power_delivery": "100W PD 快充穿透",
+      "ports": "USB-A×3, USB-C 数据×2, 千兆网口, SD/TF 读卡器, 3.5mm 音频",
+      "cable_cm": 35
+    },
+    "highlights": "铝合金散热机身，单线连接笔记本外设"
+  },
+  {
+    "sku": "LAMP-BAR-X",
+    "name": "HaloBar X 显示器挂灯（无线旋钮版）",
+    "category": "lighting",
+    "price_cny": 229.0,
+    "stock": 51,
+    "warranty_months": 24,
+    "hygiene_sealed": false,
+    "specs": {
+      "cri": "Ra≥97 高显色",
+      "color_temp": "2700K–6500K 无极调节",
+      "optics": "非对称前向光路不反光",
+      "power": "5V/1A Type-C"
+    },
+    "highlights": "附带 2.4G 桌面金属旋钮，不占桌面空间"
+  },
+  {
+    "sku": "CHG-GAN-140",
+    "name": "BoltCore 140W 氮化镓多口充电器",
+    "category": "power",
+    "price_cny": 249.0,
+    "stock": 94,
+    "warranty_months": 18,
+    "hygiene_sealed": false,
+    "specs": {
+      "ports": "3×USB-C + 1×USB-A",
+      "protocol": "PD3.1 / PPS / QC4+",
+      "single_max_w": "140W（C1）",
+      "weight_g": 235
+    },
+    "highlights": "可同时给笔记本、平板与手机快充，折叠插脚"
+  },
+  {
+    "sku": "STAND-ALU-S",
+    "name": "LiftMate 铝合金笔记本升降支架",
+    "category": "accessory",
+    "price_cny": 119.0,
+    "stock": 73,
+    "warranty_months": 18,
+    "hygiene_sealed": false,
+    "specs": {
+      "height_range_mm": "55–220",
+      "max_load_kg": 10,
+      "compatible": "11–17.3 英寸笔记本",
+      "foldable": true
+    },
+    "highlights": "双阻尼转轴稳固不晃，镂空导热"
+  }
+]

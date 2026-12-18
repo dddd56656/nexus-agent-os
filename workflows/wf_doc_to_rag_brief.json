@@ -1,0 +1,95 @@
+{
+  "id": "wf_doc_to_rag_brief",
+  "name": "文档摄入 → Diff 清洗 → 知识图谱 → RAG 简报 → PPT & 邮件",
+  "version": "1.0.0",
+  "description": "完整跨模块闭环：文档 v1/v2 摄入、滑动窗口去模板与 Diff、双语 KG 抽取与 JSONL/GraphML/Cypher 导出、Hybrid RAG 检索、强制脱敏网关总结、离线 HTML PPT 与 .eml 预览。",
+  "inputs": {
+    "v1_path": "data/samples/sample_doc_v1.txt",
+    "v2_path": "data/samples/sample_doc_v2.txt",
+    "query": "Neo4j Cypher 知识图谱导出",
+    "contact_note": "内部复核联系人 13800138000 / audit@example.com / 110101199001011234 / 6222021234567890123",
+    "topic": "Nexus 文档智能与知识图谱增量简报"
+  },
+  "schedule": { "cron": "0 8 * * *" },
+  "nodes": [
+    {
+      "id": "ingest_v1",
+      "type": "doc_ingest",
+      "name": "摄入文档 v1 基线",
+      "config": {
+        "path": "{{input.v1_path}}",
+        "version_tag": "v1",
+        "extract_kg": true,
+        "index_rag": true
+      }
+    },
+    {
+      "id": "ingest_v2",
+      "type": "doc_ingest",
+      "name": "摄入文档 v2 并计算 Diff",
+      "depends_on": ["ingest_v1"],
+      "config": {
+        "path": "{{input.v2_path}}",
+        "version_tag": "v2",
+        "old_doc_id": "{{steps.ingest_v1.doc_id}}",
+        "extract_kg": true,
+        "index_rag": true
+      }
+    },
+    {
+      "id": "export_kg",
+      "type": "kg_extract",
+      "name": "导出 KG (JSONL/GraphML/Cypher)",
+      "depends_on": ["ingest_v2"],
+      "config": {
+        "doc_id": "{{steps.ingest_v2.doc_id}}",
+        "export": true,
+        "export_dir": "kg_export"
+      }
+    },
+    {
+      "id": "rag_lookup",
+      "type": "rag_query",
+      "name": "Hybrid RAG + KG 联合检索",
+      "depends_on": ["export_kg"],
+      "config": {
+        "query": "{{input.query}}",
+        "top_k": 3,
+        "include_kg": true
+      }
+    },
+    {
+      "id": "pii_summary",
+      "type": "gateway_llm",
+      "name": "强制 PII 脱敏网关摘要",
+      "depends_on": ["rag_lookup"],
+      "config": {
+        "prompt": "请总结本次文档变更与检索结论：\n{{steps.rag_lookup.context_text}}\n备注：{{input.contact_note}}",
+        "system": "你是企业知识治理助手，仅输出脱敏后的专业摘要。"
+      }
+    },
+    {
+      "id": "build_slides",
+      "type": "slide_export",
+      "name": "生成单文件 HTML 演示文稿",
+      "depends_on": ["pii_summary"],
+      "config": {
+        "topic": "{{input.topic}}",
+        "notes": "## 变更与清洗统计\n- 文档 v2 索引切片数：{{steps.ingest_v2.chunks_indexed}}\n- 新增 KG 三元组：{{steps.ingest_v2.triples_extracted}}\n- 导出格式：JSONL / GraphML / Cypher\n## RAG 与隐私脱敏摘要\n- {{steps.pii_summary.text}}\n- 已通过中央网关脱敏记录审计日志",
+        "filename": "doc_rag_brief"
+      }
+    },
+    {
+      "id": "deliver_eml",
+      "type": "email_deliver",
+      "name": "写入 dry-run .eml 简报",
+      "depends_on": ["build_slides"],
+      "config": {
+        "subject": "[Nexus] {{input.topic}}",
+        "body": "# {{input.topic}}\n\n{{steps.pii_summary.text}}\n\n- 知识图谱导出：{{steps.export_kg.total_db_triples}} 条\n- HTML 演示文稿：{{steps.build_slides.html_path}}\n",
+        "eml_filename": "doc_to_rag_brief.eml",
+        "send_real": false
+      }
+    }
+  ]
+}

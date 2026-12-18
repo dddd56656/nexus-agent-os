@@ -1,0 +1,35 @@
+[
+  {
+    "full_name": "modelcontextprotocol/servers",
+    "html_url": "https://github.com/modelcontextprotocol/servers",
+    "description": "Model Context Protocol reference server implementations for tools, resources, and prompts.",
+    "stargazers_count": 48210,
+    "forks_count": 5340,
+    "open_issues_count": 142,
+    "language": "TypeScript",
+    "default_branch": "main",
+    "pushed_at": "2026-12-18T08:15:00Z"
+  },
+  {
+    "full_name": "langchain-ai/langgraph",
+    "html_url": "https://github.com/langchain-ai/langgraph",
+    "description": "Build resilient language agents as stateful, multi-actor graphs.",
+    "stargazers_count": 19840,
+    "forks_count": 3120,
+    "open_issues_count": 218,
+    "language": "Python",
+    "default_branch": "main",
+    "pushed_at": "2026-12-18T09:40:00Z"
+  },
+  {
+    "full_name": "ros-navigation/navigation2",
+    "html_url": "https://github.com/ros-navigation/navigation2",
+    "description": "ROS 2 Navigation Framework and System.",
+    "stargazers_count": 3890,
+    "forks_count": 1765,
+    "open_issues_count": 94,
+    "language": "C++",
+    "default_branch": "main",
+    "pushed_at": "2026-12-18T07:22:00Z"
+  }
+]

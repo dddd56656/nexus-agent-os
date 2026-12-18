@@ -1,0 +1,52 @@
+[
+  {
+    "id": 43990101,
+    "title": "Running deterministic agent workflows with SQLite checkpoints and zero Redis",
+    "url": "https://example.org/blog/sqlite-agent-checkpoints",
+    "by": "sqlite_builder",
+    "score": 312,
+    "descendants": 124,
+    "time": 1797573600,
+    "type": "story"
+  },
+  {
+    "id": 43990102,
+    "title": "Show HN: Open-source MCP server audit toolkit for path traversal and SSRF",
+    "url": "https://example.org/mcp-audit-toolkit",
+    "by": "sec_researcher",
+    "score": 215,
+    "descendants": 67,
+    "time": 1797577200,
+    "type": "story"
+  },
+  {
+    "id": 43990103,
+    "title": "ROS 2 Jazzy sim-to-real lessons from small indoor differential-drive robots",
+    "url": "https://example.org/ros2-jazzy-sim-to-real",
+    "by": "bot_engineer",
+    "score": 168,
+    "descendants": 53,
+    "time": 1797580800,
+    "type": "story"
+  },
+  {
+    "id": 43990104,
+    "title": "Ask HN: How are you evaluating small local LLMs for daily summarization pipelines?",
+    "url": "",
+    "by": "ml_ops_note",
+    "score": 144,
+    "descendants": 89,
+    "time": 1797584400,
+    "type": "story"
+  },
+  {
+    "id": 43990106,
+    "title": "Lessons from pure-stdlib Python automation bots running on GitHub Actions",
+    "url": "https://example.org/stdlib-python-bots",
+    "by": "py_minimalist",
+    "score": 264,
+    "descendants": 91,
+    "time": 1797595200,
+    "type": "story"
+  }
+]
