@@ -30,8 +30,109 @@ from .orchestrator import (
     rust_extension_available,
     WorkflowDefinition,
 )
+from .pptx_exporter import build_pptx_bytes
+from .rag_eval import run_rag_benchmark
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+
+def build_openapi_spec(version: str = "2.0.0") -> dict[str, Any]:
+    """OpenAPI 3.1.0 specification covering all Nexus Agent OS REST endpoints."""
+    return {
+        "openapi": "3.1.0",
+        "info": {
+            "title": "Nexus Agent OS API",
+            "version": version,
+            "description": "Self-hosted AI digital employee & document intelligence platform (single WAL SQLite + mandatory PII-scrubbing gateway + MCP stdio + pure-stdlib PPTX).",
+        },
+        "paths": {
+            "/health": {"get": {"summary": "Liveness & runtime feature flags"}},
+            "/metrics": {"get": {"summary": "Prometheus text exposition metrics"}},
+            "/openapi.json": {"get": {"summary": "OpenAPI 3.1 specification"}},
+            "/api/overview": {"get": {"summary": "Unified SQLite KPI counts & gateway status"}},
+            "/api/workflows": {"get": {"summary": "List registered DAG workflows & layers"}},
+            "/api/workflows/run": {"post": {"summary": "Execute a DAG workflow by id"}},
+            "/api/runs": {"get": {"summary": "List workflow runs"}},
+            "/api/runs/{run_id}": {"get": {"summary": "Get workflow run trace & steps"}},
+            "/api/dead-letters": {"get": {"summary": "List dead-lettered workflow steps"}},
+            "/api/webhooks/feishu": {"post": {"summary": "HMAC-SHA256 / Feishu v2 verified webhook receiver"}},
+            "/api/webhooks/simulate": {"post": {"summary": "Signed webhook simulation & idempotency replay"}},
+            "/api/documents": {"get": {"summary": "List ingested documents"}},
+            "/api/documents/ingest": {"post": {"summary": "Ingest sample PDF/text or custom Markdown"}},
+            "/api/diffs": {"get": {"summary": "List document incremental difflib reports"}},
+            "/api/kg": {"get": {"summary": "List Knowledge Graph nodes & triples"}},
+            "/api/kg/export": {"get": {"summary": "Export KG as jsonl | graphml | cypher"}},
+            "/api/rag/query": {"post": {"summary": "Hybrid BM25+TF-IDF RAG + KG query"}},
+            "/api/rag/bench": {"get": {"summary": "Run bilingual RAG 5-strategy ablation benchmark"}},
+            "/api/agents/ask": {"post": {"summary": "Dispatch to knowledge_qa / presales / aftersales / tutor / slide_planner"}},
+            "/api/react/run": {"post": {"summary": "Execute bounded ReAct tool-calling loop"}},
+            "/api/react/runs": {"get": {"summary": "List persisted ReAct traces"}},
+            "/api/products": {"get": {"summary": "Parameterized SQLite product search"}},
+            "/api/vocab": {"get": {"summary": "List SM-2-lite vocabulary notebook"}},
+            "/api/vocab/review": {"post": {"summary": "Update SM-2-lite review interval"}},
+            "/api/scenarios": {"get": {"summary": "List English tutor scenarios"}},
+            "/api/slides/generate": {"post": {"summary": "Generate Markdown + zero-CDN HTML slide deck"}},
+            "/api/slides/export-pptx": {"post": {"summary": "Export pure-stdlib OpenXML .pptx presentation"}},
+            "/api/sentinel/reports": {"get": {"summary": "List Sentinel incremental diff briefs"}},
+            "/api/sentinel/run": {"post": {"summary": "Run Sentinel offline/live cycle"}},
+            "/api/collector/demo": {"post": {"summary": "Run flaky TCP reconnect recovery demo"}},
+            "/api/collector/status": {"get": {"summary": "List TCP stream collector snapshots"}},
+            "/api/gateway/scrub": {"post": {"summary": "Preview local regex PII scrubbing"}},
+            "/api/gateway/complete": {"post": {"summary": "Invoke ModelGateway with mandatory PII scrub + audit"}},
+            "/api/audit": {"get": {"summary": "List masked gateway/MCP audit log"}},
+            "/api/vram/compare": {"get": {"summary": "Compare 1B-32B FP16/LoRA/QLoRA GiB VRAM"}},
+            "/api/vram/estimate": {"post": {"summary": "Estimate training & inference VRAM"}},
+            "/api/eval/run": {"post": {"summary": "Run offline eval harness through gateway"}},
+            "/api/eval/runs": {"get": {"summary": "List persisted eval runs"}},
+        },
+    }
+
+
+def render_prometheus_metrics(os_app: NexusOS) -> str:
+    """Render Prometheus text exposition format metrics directly from NexusDB."""
+    ov = os_app.overview()
+    c = ov["table_counts"]
+    mcp_calls = os_app.db.count_mcp_audit_calls()
+    lines = [
+        "# HELP nexus_documents_total Total ingested documents in SQLite.",
+        "# TYPE nexus_documents_total gauge",
+        f"nexus_documents_total {c.get('documents', 0)}",
+        "# HELP nexus_rag_chunks_total Total indexed Hybrid RAG chunks.",
+        "# TYPE nexus_rag_chunks_total gauge",
+        f"nexus_rag_chunks_total {c.get('document_chunks', 0)}",
+        "# HELP nexus_kg_triples_total Total Knowledge Graph triples.",
+        "# TYPE nexus_kg_triples_total gauge",
+        f"nexus_kg_triples_total {c.get('kg_triples', 0)}",
+        "# HELP nexus_workflow_runs_total Total DAG workflow executions.",
+        "# TYPE nexus_workflow_runs_total counter",
+        f"nexus_workflow_runs_total {c.get('workflow_runs', 0)}",
+        "# HELP nexus_dead_letters_total Total dead-lettered DAG steps.",
+        "# TYPE nexus_dead_letters_total counter",
+        f"nexus_dead_letters_total {c.get('dead_letters', 0)}",
+        "# HELP nexus_pii_redactions_total Total PII fields redacted by ModelGateway.",
+        "# TYPE nexus_pii_redactions_total counter",
+        f"nexus_pii_redactions_total {ov.get('pii_redactions_total', 0)}",
+        "# HELP nexus_audit_calls_total Total audited gateway and MCP invocations.",
+        "# TYPE nexus_audit_calls_total counter",
+        f"nexus_audit_calls_total {c.get('audit_log', 0)}",
+        "# HELP nexus_mcp_calls_total Total MCP JSON-RPC tool invocations.",
+        "# TYPE nexus_mcp_calls_total counter",
+        f"nexus_mcp_calls_total {mcp_calls}",
+        "# HELP nexus_react_runs_total Total bounded ReAct agent runs.",
+        "# TYPE nexus_react_runs_total counter",
+        f"nexus_react_runs_total {c.get('react_runs', 0)}",
+        "# HELP nexus_sentinel_reports_total Total Sentinel incremental reports.",
+        "# TYPE nexus_sentinel_reports_total counter",
+        f"nexus_sentinel_reports_total {c.get('sentinel_reports', 0)}",
+        "# HELP nexus_eval_runs_total Total gateway evaluation runs.",
+        "# TYPE nexus_eval_runs_total counter",
+        f"nexus_eval_runs_total {c.get('eval_runs', 0)}",
+        "# HELP nexus_collector_snapshots_total Total TCP collector snapshots.",
+        "# TYPE nexus_collector_snapshots_total counter",
+        f"nexus_collector_snapshots_total {c.get('collector_snapshots', 0)}",
+        "",
+    ]
+    return "\n".join(lines)
 
 
 def _json_bytes(payload: Any) -> bytes:
@@ -97,6 +198,12 @@ def _make_handler(os_app: NexusOS):
                             "db_path": os_app.db.db_path,
                         }
                     )
+                    return
+                if path == "/openapi.json":
+                    self._send_json(build_openapi_spec(os_app.overview()["version"]))
+                    return
+                if path == "/metrics":
+                    self._send_text(render_prometheus_metrics(os_app), "text/plain; version=0.0.4")
                     return
                 if path == "/api/overview":
                     ov = os_app.overview()
@@ -179,6 +286,13 @@ def _make_handler(os_app: NexusOS):
                     return
                 if path == "/api/scenarios":
                     self._send_json({"scenarios": os_app.agents.list_scenarios()})
+                    return
+                if path == "/api/rag/bench":
+                    gold = os_app.data_dir / "rag_eval_gold.json"
+                    self._send_json(run_rag_benchmark(os_app.knowledge, gold, top_k=3, ensure_sample_docs=True))
+                    return
+                if path == "/api/react/runs":
+                    self._send_json({"runs": os_app.db.list_react_runs(limit=20)})
                     return
 
                 # Tab 4: Sentinel & Stream Collector
@@ -336,6 +450,31 @@ def _make_handler(os_app: NexusOS):
                     notes = str(body.get("notes") or "")
                     deck = os_app.agents.slide_planner(topic, notes)
                     self._send_json(deck)
+                    return
+                if path == "/api/slides/export-pptx":
+                    topic = str(body.get("topic") or "Nexus Agent OS 汇报")
+                    notes = str(body.get("notes") or "")
+                    deck = os_app.agents.slide_planner(topic, notes)
+                    pptx_bytes = build_pptx_bytes(deck)
+                    safe_fn = re.sub(r"[^A-Za-z0-9_\-]+", "_", topic).strip("_") or "nexus_deck"
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/vnd.openxmlformats-officedocument.presentationml.presentation")
+                    self.send_header("Content-Disposition", f'attachment; filename="{safe_fn}.pptx"')
+                    self.send_header("Content-Length", str(len(pptx_bytes)))
+                    self.end_headers()
+                    self.wfile.write(pptx_bytes)
+                    return
+                if path == "/api/react/run":
+                    goal = str(body.get("goal") or "").strip()
+                    if not goal:
+                        self._send_json({"error": "goal is required"}, 400)
+                        return
+                    res = os_app.react.run(
+                        goal,
+                        max_steps=int(body.get("max_steps", 5)),
+                        token_budget=int(body.get("token_budget", 1200)),
+                    )
+                    self._send_json(res)
                     return
 
                 # Tab 4: Sentinel & Stream Collector

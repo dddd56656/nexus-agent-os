@@ -23,6 +23,13 @@ from nexus.gateway import (
     run_gateway_eval,
     scrub_pii,
 )
+from nexus.mcp_server import (
+    JSONRPC_INVALID_PARAMS,
+    JSONRPC_INVALID_REQUEST,
+    JSONRPC_METHOD_NOT_FOUND,
+    JSONRPC_PARSE_ERROR,
+    NexusMCPServer,
+)
 from nexus.orchestrator import (
     CycleError,
     WorkflowDefinition,
@@ -30,6 +37,8 @@ from nexus.orchestrator import (
     run_flaky_stream_demo,
     validate_and_sort_dag,
 )
+from nexus.pptx_exporter import build_pptx_bytes, validate_pptx_archive
+from nexus.rag_eval import STRATEGIES, run_rag_benchmark
 from nexus.server import create_server
 
 
@@ -398,6 +407,150 @@ class NexusIntegrationTests(unittest.TestCase):
             s, ev = req("POST", "/api/eval/run", {})
             self.assertEqual(s, 200)
             self.assertEqual(json.loads(ev)["safety_pass_rate"], 1.0)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_15_mcp_stdio_handshake_all_tools_and_errors(self) -> None:
+        import io
+
+        mcp = NexusMCPServer(self.app)
+        lines = [
+            json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}}),
+            json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}),
+            json.dumps({"jsonrpc": "2.0", "id": 2, "method": "ping"}),
+            json.dumps({"jsonrpc": "2.0", "id": 3, "method": "tools/list"}),
+            json.dumps({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "nexus_ingest_text", "arguments": {"text": "MCPServer采用SQLite存储审计。\nMCPServer导出为Cypher脚本。", "source_name": "mcp_doc.md"}}}),
+            json.dumps({"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "nexus_rag_query", "arguments": {"query": "SQLite 审计", "top_k": 2}}}),
+            json.dumps({"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "nexus_kg_neighbors", "arguments": {"entity": "MCPServer"}}}),
+            json.dumps({"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "nexus_pii_scrub", "arguments": {"text": "call 13800138000 / a@b.com", "reversible": True}}}),
+            json.dumps({"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "nexus_run_workflow", "arguments": {"workflow_id": "wf_daily_sentinel_employee", "inputs": {"mode": "offline", "wave": 1}}}}),
+            json.dumps({"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": "nexus_sentinel_latest", "arguments": {"limit": 2}}}),
+            json.dumps({"jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": {"name": "nexus_vram_estimate", "arguments": {"model": "7B", "method": "qlora_4bit"}}}),
+            "{bad json",
+            json.dumps({"id": 11, "method": "ping"}),
+            json.dumps({"jsonrpc": "2.0", "id": 12, "method": "nonexistent/method"}),
+            json.dumps({"jsonrpc": "2.0", "id": 13, "method": "tools/call", "params": {"name": "unknown_tool", "arguments": {}}}),
+            json.dumps({"jsonrpc": "2.0", "id": 14, "method": "tools/call", "params": {"name": "nexus_rag_query", "arguments": {}}}),
+        ]
+        out = io.StringIO()
+        mcp.serve_stdio(io.StringIO("\n".join(lines) + "\n"), out)
+        resps = [json.loads(line) for line in out.getvalue().splitlines() if line.strip()]
+        # 15 responses (notification produces none)
+        self.assertEqual(len(resps), 15)
+        self.assertTrue(mcp.initialized)
+        by_id = {r.get("id"): r for r in resps if r.get("id") is not None}
+        self.assertEqual(by_id[1]["result"]["serverInfo"]["name"], "nexus-agent-os-mcp")
+        self.assertEqual(by_id[2]["result"], {})
+        self.assertEqual(len(by_id[3]["result"]["tools"]), 7)
+        for tid in range(4, 11):
+            self.assertFalse(by_id[tid]["result"]["isError"], f"Tool call id={tid} failed")
+        self.assertGreaterEqual(by_id[6]["result"]["structuredContent"]["count"], 1)
+        self.assertNotIn("13800138000", by_id[7]["result"]["structuredContent"]["scrubbed"])
+        self.assertEqual(by_id[8]["result"]["structuredContent"]["status"], "succeeded")
+        self.assertGreaterEqual(by_id[9]["result"]["structuredContent"]["count"], 1)
+        self.assertGreater(by_id[10]["result"]["structuredContent"]["training"]["total_gb"], 1.0)
+        # Error code assertions
+        parse_err = next(r for r in resps if r.get("id") is None)
+        self.assertEqual(parse_err["error"]["code"], JSONRPC_PARSE_ERROR)
+        self.assertEqual(by_id[11]["error"]["code"], JSONRPC_INVALID_REQUEST)
+        self.assertEqual(by_id[12]["error"]["code"], JSONRPC_METHOD_NOT_FOUND)
+        self.assertEqual(by_id[13]["error"]["code"], JSONRPC_INVALID_PARAMS)
+        self.assertEqual(by_id[14]["error"]["code"], JSONRPC_INVALID_PARAMS)
+        self.assertEqual(self.app.db.count_mcp_audit_calls(), 7)
+
+    def test_16_pptx_exporter_valid_openxml_archive(self) -> None:
+        deck = self.app.agents.slide_planner(
+            'Nexus v2.0 <汇报> & "架构"',
+            "## 核心模块\n- 纯标准库 OpenXML `.pptx` 导出\n- MCP stdio & ReAct\n## 评测\n- BM25 / TF-IDF / RRF / KG",
+        )
+        data = build_pptx_bytes(deck)
+        check = validate_pptx_archive(data)
+        self.assertTrue(check["valid"], f"Invalid PPTX: {check['errors']}")
+        self.assertEqual(check["slide_count"], deck["slide_count"])
+        self.assertEqual(check["notes_count"], deck["slide_count"])
+        self.assertGreater(check["relationships_checked"], 10)
+        self.assertGreater(check["size_bytes"], 3000)
+
+    def test_17_rag_ablation_benchmark_deterministic(self) -> None:
+        gold = ROOT_DIR / "data" / "rag_eval_gold.json"
+        b1 = run_rag_benchmark(self.app.knowledge, gold, top_k=3, ensure_sample_docs=True)
+        b2 = run_rag_benchmark(self.app.knowledge, gold, top_k=3, ensure_sample_docs=True)
+        self.assertEqual(b1["queries"], 18)
+        self.assertEqual(b1["strategies"], b2["strategies"])
+        names = [s["strategy"] for s in b1["strategies"]]
+        self.assertEqual(names, list(STRATEGIES))
+        for row in b1["strategies"]:
+            self.assertGreaterEqual(row["recall_at_3"], row["recall_at_1"])
+            for k in ("recall_at_1", "recall_at_3", "mrr", "ndcg_at_3"):
+                self.assertGreaterEqual(row[k], 0.0)
+                self.assertLessEqual(row[k], 1.0)
+        self.assertIn("Recall@1", b1["markdown"])
+
+    def test_18_react_agent_budget_guard_and_trace_persistence(self) -> None:
+        res = self.app.react.run(
+            "HD-ANC-3 耳机签收 5 天左耳无声，非人为故障，电话 13800138000，顺便估算 7B QLoRA 显存",
+            max_steps=5,
+            token_budget=1500,
+        )
+        self.assertEqual(res["status"], "succeeded")
+        self.assertGreaterEqual(res["steps_used"], 3)
+        self.assertNotIn("13800138000", json.dumps(res, ensure_ascii=False))
+        self.assertGreaterEqual(len(self.app.db.list_react_runs()), 1)
+
+        capped = self.app.react.run("HD-ANC-3 退货政策 7B QLoRA", max_steps=1, token_budget=1500)
+        self.assertEqual(capped["status"], "max_steps_reached")
+        self.assertEqual(capped["steps_used"], 1)
+
+        low_budget = self.app.react.run("HD-ANC-3 退货政策 7B QLoRA", max_steps=5, token_budget=25)
+        self.assertEqual(low_budget["status"], "budget_exceeded")
+
+    def test_19_openapi_metrics_and_pptx_http_endpoints(self) -> None:
+        server = create_server(self.app, host="127.0.0.1", port=0)
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        base = f"http://127.0.0.1:{port}"
+        try:
+            with urllib.request.urlopen(f"{base}/openapi.json", timeout=10.0) as resp:
+                spec = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(spec["openapi"], "3.1.0")
+                for p in ("/api/rag/bench", "/api/slides/export-pptx", "/api/react/run", "/metrics"):
+                    self.assertIn(p, spec["paths"])
+
+            with urllib.request.urlopen(f"{base}/api/rag/bench", timeout=10.0) as resp:
+                bench = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(len(bench["strategies"]), 5)
+
+            req_react = urllib.request.Request(
+                f"{base}/api/react/run",
+                data=json.dumps({"goal": "KB-87-PRO 库存与 3B QLoRA 显存", "max_steps": 4}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req_react, timeout=10.0) as resp:
+                rr = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(rr["status"], "succeeded")
+
+            with urllib.request.urlopen(f"{base}/api/react/runs", timeout=10.0) as resp:
+                self.assertGreaterEqual(len(json.loads(resp.read().decode("utf-8"))["runs"]), 1)
+
+            req_pptx = urllib.request.Request(
+                f"{base}/api/slides/export-pptx",
+                data=json.dumps({"topic": "HTTP PPTX 验证", "notes": "## 要点\n- 有效 OpenXML"}, ensure_ascii=False).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req_pptx, timeout=10.0) as resp:
+                self.assertIn("presentationml.presentation", resp.headers.get("Content-Type", ""))
+                pptx_bytes = resp.read()
+                self.assertTrue(validate_pptx_archive(pptx_bytes)["valid"])
+
+            with urllib.request.urlopen(f"{base}/metrics", timeout=10.0) as resp:
+                metrics_text = resp.read().decode("utf-8")
+                self.assertIn("nexus_documents_total", metrics_text)
+                self.assertIn("nexus_mcp_calls_total", metrics_text)
+                self.assertIn("nexus_react_runs_total 1", metrics_text)
         finally:
             server.shutdown()
             server.server_close()

@@ -1,0 +1,146 @@
+[
+  {
+    "id": "q01",
+    "query": "7天无理由退货需要满足什么条件",
+    "lang": "zh",
+    "expected_source": "returns_and_refunds.md",
+    "expected_section_hint": "7 天无理由",
+    "expected_keywords": ["7 个自然日", "外观完好", "原厂包装"]
+  },
+  {
+    "id": "q02",
+    "query": "入耳式耳机已拆封塑封膜撕除可以退货吗",
+    "lang": "zh",
+    "expected_source": "returns_and_refunds.md",
+    "expected_section_hint": "7 天无理由",
+    "expected_keywords": ["贴身卫生", "不支持 7 天无理由"]
+  },
+  {
+    "id": "q03",
+    "query": "15天内质量问题按键失灵往返运费谁承担",
+    "lang": "zh",
+    "expected_source": "returns_and_refunds.md",
+    "expected_section_hint": "15 天内质量问题",
+    "expected_keywords": ["商家全额承担", "免费换新"]
+  },
+  {
+    "id": "q04",
+    "query": "退货运费险和信用卡退款几天到账",
+    "lang": "zh",
+    "expected_source": "returns_and_refunds.md",
+    "expected_section_hint": "运费险",
+    "expected_keywords": ["3–7 个工作日", "24 小时内"]
+  },
+  {
+    "id": "q05",
+    "query": "工作日几点前付款当天发货顺丰包邮吗",
+    "lang": "zh",
+    "expected_source": "shipping_and_invoice.md",
+    "expected_section_hint": "发货时效",
+    "expected_keywords": ["16:00", "99 元"]
+  },
+  {
+    "id": "q06",
+    "query": "包裹已出库怎么修改收货地址和拦截",
+    "lang": "zh",
+    "expected_source": "shipping_and_invoice.md",
+    "expected_section_hint": "修改收货地址",
+    "expected_keywords": ["未出库", "已出库", "拦截"]
+  },
+  {
+    "id": "q07",
+    "query": "增值税专用发票几个工作日开出",
+    "lang": "zh",
+    "expected_source": "shipping_and_invoice.md",
+    "expected_section_hint": "发票开具",
+    "expected_keywords": ["3 个工作日", "电子普通发票"]
+  },
+  {
+    "id": "q08",
+    "query": "机械键盘主体和电池质保多少个月",
+    "lang": "zh",
+    "expected_source": "warranty_and_repair.md",
+    "expected_section_hint": "质保期限",
+    "expected_keywords": ["24 个月", "12 个月"]
+  },
+  {
+    "id": "q09",
+    "query": "液体浸入受潮氧化试纸变红属于免费保修吗",
+    "lang": "zh",
+    "expected_source": "warranty_and_repair.md",
+    "expected_section_hint": "人为损坏",
+    "expected_keywords": ["人为损坏", "付费维修"]
+  },
+  {
+    "id": "q10",
+    "query": "寄修流程审核通过后多久检测维修寄回",
+    "lang": "zh",
+    "expected_source": "warranty_and_repair.md",
+    "expected_section_hint": "寄修流程",
+    "expected_keywords": ["5–7 个工作日", "MiniCPM-V"]
+  },
+  {
+    "id": "q11",
+    "query": "no-reason return within calendar days original packaging",
+    "lang": "en",
+    "expected_source": "returns_and_refunds.md",
+    "expected_section_hint": "English Summary",
+    "expected_keywords": ["7 calendar days", "15 calendar days"]
+  },
+  {
+    "id": "q12",
+    "query": "same day shipping cut off time CST digital VAT invoice",
+    "lang": "en",
+    "expected_source": "shipping_and_invoice.md",
+    "expected_section_hint": "English Shipping",
+    "expected_keywords": ["16:00 CST", "CNY 99"]
+  },
+  {
+    "id": "q13",
+    "query": "liquid ingress unauthorized disassembly paid repair estimate",
+    "lang": "en",
+    "expected_source": "warranty_and_repair.md",
+    "expected_section_hint": "English Warranty",
+    "expected_keywords": ["12 to 24 months", "5–7 business days"]
+  },
+  {
+    "id": "q14",
+    "query": "pypdf 解析电子 PDF SHA-256 缓存清单与滑动窗口",
+    "lang": "zh",
+    "expected_source": "sample_doc_v2.txt",
+    "expected_section_hint": "系统概览",
+    "expected_keywords": ["pypdf", "difflib"]
+  },
+  {
+    "id": "q15",
+    "query": "低文本扫描页 PaddleOCR Tesseract MiniCPM-V 回退",
+    "lang": "zh",
+    "expected_source": "sample_doc_v2.txt",
+    "expected_section_hint": "OCR",
+    "expected_keywords": ["PaddleOCR", "MockOCR"]
+  },
+  {
+    "id": "q16",
+    "query": "三元组提取器导出 JSONL GraphML Cypher Neo4j",
+    "lang": "zh",
+    "expected_source": "sample_doc_v2.txt",
+    "expected_section_hint": "知识图谱导出",
+    "expected_keywords": ["GraphML", "Cypher"]
+  },
+  {
+    "id": "q17",
+    "query": "distributed Celery worker Redis task scheduling",
+    "lang": "en",
+    "expected_source": "sample_doc_v2.txt",
+    "expected_section_hint": "异步扩展",
+    "expected_keywords": ["Redis", "Celery"]
+  },
+  {
+    "id": "q18",
+    "query": "氮化镓充电器质保期限多久",
+    "lang": "zh",
+    "expected_source": "warranty_and_repair.md",
+    "expected_section_hint": "质保期限",
+    "expected_keywords": ["18 个月", "氮化镓"]
+  }
+]

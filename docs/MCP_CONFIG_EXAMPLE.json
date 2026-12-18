@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "nexus-agent-os": {
+      "command": "python",
+      "args": [
+        "-m",
+        "nexus.cli",
+        "--db",
+        "./nexus_state.db",
+        "mcp-stdio"
+      ],
+      "env": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    }
+  }
+}

@@ -199,6 +199,8 @@
       <span class="badge ok" id="hdr-status">● SQLite WAL</span>
       <span class="badge info" id="hdr-provider">local_deterministic</span>
       <span class="badge" id="hdr-rust">Rust: stdlib fallback</span>
+      <a class="btn sm" href="/openapi.json" style="text-decoration:none;color:inherit">OpenAPI</a>
+      <a class="btn sm" href="/metrics" style="text-decoration:none;color:inherit">Metrics</a>
       <button class="btn sm" onclick="refreshAll()">刷新状态</button>
     </div>
   </header>
@@ -303,7 +305,10 @@ RagEngine导出为Cypher脚本用于Neo4j社区版分析。</textarea>
         <div class="card">
           <div class="card-hd">
             <h2>Hybrid RAG + KG 联合检索</h2>
-            <span class="badge info">BM25 + TF-IDF</span>
+            <div class="row" style="margin:0">
+              <span class="badge info">BM25 + TF-IDF / RRF</span>
+              <button class="btn sm emerald" onclick="runRagBench()">5策略消融评测</button>
+            </div>
           </div>
           <div class="row">
             <input id="rag-q" class="grow" value="Neo4j Cypher 知识图谱导出"/>
@@ -359,6 +364,7 @@ RagEngine导出为Cypher脚本用于Neo4j社区版分析。</textarea>
         <div class="row">
           <input id="agent-query" class="grow" value="7天无理由退货有什么条件？"/>
           <button class="btn primary" onclick="askAgent()">发送给智能体</button>
+          <button class="btn emerald" id="btn-export-pptx" style="display:none" onclick="exportPptx()">导出 .pptx (零依赖)</button>
         </div>
         <div id="agent-notes-wrap" style="display:none;margin-bottom:10px">
           <textarea id="agent-notes" placeholder="PPT 大纲要点（支持 # 标题与 - 要点）">## 核心能力
@@ -373,6 +379,20 @@ RagEngine导出为Cypher脚本用于Neo4j社区版分析。</textarea>
             <div class="muted">引用 / 商品 / 语法 Diff / 演示文稿预览将显示在此处。</div>
           </div>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>受控 ReAct 工具调用轨迹 (max_steps / token_budget / PII 脱敏)</h2>
+          <span class="badge info">react_runs</span>
+        </div>
+        <div class="row">
+          <input id="react-goal" class="grow" value="HD-ANC-3 耳机签收 5 天左耳无声，非人为故障，请给出售后资格并估算 7B QLoRA 显存"/>
+          <input id="react-steps" type="number" value="5" style="width:72px" title="max_steps"/>
+          <input id="react-budget" type="number" value="1200" style="width:88px" title="token_budget"/>
+          <button class="btn primary" onclick="runReact()">运行 ReAct</button>
+        </div>
+        <pre class="out" id="react-out" style="max-height:240px">点击“运行 ReAct”查看 Thought → Action → Observation → Final Answer 完整轨迹...</pre>
       </div>
 
       <div class="grid-eq">
@@ -512,6 +532,7 @@ RagEngine导出为Cypher脚本用于Neo4j社区版分析。</textarea>
         ACTIVE_AGENT = btn.dataset.agent;
         document.getElementById('agent-scen').style.display = ACTIVE_AGENT === 'english_tutor' ? 'inline-block' : 'none';
         document.getElementById('agent-notes-wrap').style.display = ACTIVE_AGENT === 'slide_planner' ? 'block' : 'none';
+        document.getElementById('btn-export-pptx').style.display = ACTIVE_AGENT === 'slide_planner' ? 'inline-block' : 'none';
       };
     });
 
@@ -717,6 +738,47 @@ RagEngine导出为Cypher脚本用于Neo4j社区版分析。</textarea>
         document.getElementById('ingest-status').textContent = `已摄入 ${res.source_name}: chunks=${res.chunks_indexed}, triples=${res.triples_extracted}`;
         toast('自定义文档已入库与建图');
         await refreshAll();
+      } catch (e) { toast(e.message, false); }
+    }
+
+    async function runRagBench() {
+      try {
+        toast('正在运行 5 策略双语 RAG 消融评测...');
+        const res = await api('/api/rag/bench');
+        document.getElementById('rag-results').innerHTML = `<pre class="out" style="max-height:220px">${esc(res.markdown)}</pre>`;
+        toast(`RAG 评测完成 · 最优: ${res.best_strategy}`);
+      } catch (e) { toast(e.message, false); }
+    }
+
+    async function exportPptx() {
+      try {
+        const res = await fetch('/api/slides/export-pptx', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ topic: document.getElementById('agent-query').value, notes: document.getElementById('agent-notes').value })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'nexus_deck.pptx'; a.click();
+        URL.revokeObjectURL(url);
+        toast('已导出纯标准库 OpenXML .pptx');
+      } catch (e) { toast(e.message, false); }
+    }
+
+    async function runReact() {
+      try {
+        const res = await api('/api/react/run', {
+          method: 'POST',
+          body: JSON.stringify({
+            goal: document.getElementById('react-goal').value,
+            max_steps: Number(document.getElementById('react-steps').value || 5),
+            token_budget: Number(document.getElementById('react-budget').value || 1200)
+          })
+        });
+        document.getElementById('react-out').textContent = JSON.stringify(res, null, 2);
+        toast(`ReAct 完成: ${res.status} (${res.steps_used} steps, ${res.tokens_used} tok)`);
       } catch (e) { toast(e.message, false); }
     }
 

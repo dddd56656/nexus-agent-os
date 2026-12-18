@@ -4,7 +4,8 @@
 
 `nexus-agent-os` 将 5 个原本分散的独立工程重构为共享基础设施的统一平台：
 
-- **单一 WAL SQLite 状态库（`nexus/db.py`）**：统一托管 17 张核心表（`documents`、`document_chunks`、`doc_diffs`、`kg_triples`、`workflows`、`workflow_runs`、`workflow_steps`、`dead_letters`、`webhook_events`、`sentinel_items`、`sentinel_repo_snapshots`、`sentinel_reports`、`vocab_book`、`products`、`eval_runs`、`audit_log`、`collector_snapshots`）。
+- **单一 WAL SQLite 状态库（`nexus/db.py`）**：统一托管 18 张核心表（含 v2.0 新增的 `react_runs`），贯穿 `documents`、`document_chunks`、`doc_diffs`、`kg_triples`、`workflows`、`workflow_runs`、`workflow_steps`、`dead_letters`、`webhook_events`、`sentinel_items`、`sentinel_repo_snapshots`、`sentinel_reports`、`vocab_book`、`products`、`eval_runs`、`audit_log`、`collector_snapshots`、`react_runs`。
+- **v2.0 扩展模块**：`nexus/mcp_server.py`（零依赖 MCP stdio JSON-RPC 2.0 服务端，配置示例见 `docs/MCP_CONFIG_EXAMPLE.json`）、`nexus/pptx_exporter.py`（纯标准库 ECMA-376 OpenXML `.pptx` 导出与校验器）、`nexus/rag_eval.py`（中英双语 RAG 5 策略消融评测）、`nexus/react_agent.py`（受 `max_steps`/`token_budget` 与脱敏约束的 ReAct 推理循环），以及 `server.py` 中的 `GET /openapi.json`（OpenAPI 3.1）与 `GET /metrics`（Prometheus 文本指标）。
 - **单一强制隐私脱敏网关（`nexus/gateway.py`）**：任何调用 `ollama | openai_compat | deepseek | local_deterministic` 的出站请求均强制经过 `email / id_card / bank_card / phone` 正则脱敏，仅将脱敏后预览与计数写入 `audit_log`。同时集成 1B–32B GiB 显存估算器与离线评测 Harness。
 - **单一知识引擎（`nexus/knowledge.py`）**：PDF（`pypdf` + 低文本扫描页检测 + 可插拔 OCR）/ Markdown / TXT → 滑动窗口去页眉页脚与去重 → `difflib` 增量 Diff → 双语三元组抽取与 JSONL/GraphML/Cypher 导出 → 中英双语 BM25 + TF-IDF Hybrid RAG（重启可从 `document_chunks` 直接恢复）。
 - **单一多智能体工作台与雷达（`nexus/agents.py`）**：`knowledge_qa`、`ecommerce_presales`（严格参数化 SQL 防注入）、`ecommerce_aftersales`（RAG 政策引用 + 资格状态机 + MiniCPM-V hook）、`english_tutor`（语法 Diff + SM-2-lite 生词本）、`slide_planner`（Markdown + 单文件离线 HTML 演示文稿）、`sentinel_radar`（GitHub/HN 离线回放或实时抓取 + `.eml` 预览 / TLS SMTP）。

@@ -12,7 +12,10 @@ from typing import Any
 
 from . import NexusOS, ROOT_DIR
 from .gateway import compare_methods, estimate_training_vram, format_vram_markdown, run_gateway_eval
+from .mcp_server import NexusMCPServer
 from .orchestrator import compute_webhook_signature, run_flaky_stream_demo
+from .pptx_exporter import export_pptx
+from .rag_eval import run_rag_benchmark
 from .server import serve
 
 
@@ -191,6 +194,22 @@ def _build_parser() -> argparse.ArgumentParser:
     p_ev = sub.add_parser("eval", help="Run gateway offline evaluation harness")
     p_ev.add_argument("--dataset", default=str(ROOT_DIR / "data" / "eval" / "sample_eval.jsonl"))
     p_ev.add_argument("--provider", default="local_deterministic")
+
+    sub.add_parser("mcp-stdio", help="Start MCP JSON-RPC 2.0 server over stdio NDJSON")
+
+    p_rb = sub.add_parser("rag-bench", help="Run bilingual RAG 5-strategy ablation benchmark")
+    p_rb.add_argument("--gold", default=str(ROOT_DIR / "data" / "rag_eval_gold.json"))
+    p_rb.add_argument("--json", action="store_true")
+
+    p_ra = sub.add_parser("react", help="Run bounded ReAct tool-calling agent loop")
+    p_ra.add_argument("goal")
+    p_ra.add_argument("--max-steps", type=int, default=5)
+    p_ra.add_argument("--token-budget", type=int, default=1200)
+
+    p_px = sub.add_parser("export-pptx", help="Export pure-stdlib valid OpenXML .pptx presentation")
+    p_px.add_argument("topic")
+    p_px.add_argument("--notes", default="")
+    p_px.add_argument("--out", default=str(ROOT_DIR / ".nexus_out" / "deck.pptx"))
     return parser
 
 
@@ -261,6 +280,22 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "eval":
             res = run_gateway_eval(app.gateway, args.dataset, provider=args.provider, persist=True)
             print(res["report_markdown"])
+            return 0
+        if args.command == "mcp-stdio":
+            NexusMCPServer(app).serve_stdio()
+            return 0
+        if args.command == "rag-bench":
+            res = run_rag_benchmark(app.knowledge, args.gold, top_k=3, ensure_sample_docs=True)
+            print(json.dumps(res, ensure_ascii=False, indent=2) if args.json else res["markdown"])
+            return 0
+        if args.command == "react":
+            res = app.react.run(args.goal, max_steps=args.max_steps, token_budget=args.token_budget)
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "export-pptx":
+            deck = app.agents.slide_planner(args.topic, args.notes)
+            out_p = export_pptx(deck, args.out)
+            print(json.dumps({"pptx_path": str(out_p), "slide_count": deck["slide_count"], "size_bytes": out_p.stat().st_size}, ensure_ascii=False))
             return 0
     return 1
 

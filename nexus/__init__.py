@@ -9,8 +9,9 @@ from .db import NexusDB
 from .gateway import ModelGateway
 from .knowledge import KnowledgeEngine
 from .orchestrator import WorkflowOrchestrator
+from .react_agent import ReActAgent
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_DATA_DIR = ROOT_DIR / "data"
@@ -50,6 +51,7 @@ class NexusOS:
             webhook_secret=webhook_secret,
         )
         self.orchestrator.load_workflows_dir(self.workflows_dir)
+        self.react = ReActAgent(self.db, self.knowledge, self.gateway, self.agents)
 
     def overview(self) -> dict:
         counts = self.db.table_counts()

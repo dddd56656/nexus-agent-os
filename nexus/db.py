@@ -278,6 +278,20 @@ CREATE TABLE IF NOT EXISTS collector_snapshots (
     snapshot_json TEXT NOT NULL DEFAULT '{}',
     recorded_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS react_runs (
+    run_id TEXT PRIMARY KEY,
+    goal TEXT NOT NULL,
+    status TEXT NOT NULL,
+    steps_used INTEGER NOT NULL DEFAULT 0,
+    max_steps INTEGER NOT NULL DEFAULT 5,
+    tokens_used INTEGER NOT NULL DEFAULT 0,
+    token_budget INTEGER NOT NULL DEFAULT 1200,
+    estimated_cost_usd REAL NOT NULL DEFAULT 0.0,
+    final_answer TEXT NOT NULL DEFAULT '',
+    trace_json TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL
+);
 """
 
 ALL_TABLES: tuple[str, ...] = (
@@ -298,6 +312,7 @@ ALL_TABLES: tuple[str, ...] = (
     "eval_runs",
     "audit_log",
     "collector_snapshots",
+    "react_runs",
 )
 
 
@@ -1591,3 +1606,83 @@ class NexusDB:
             }
             for r in rows
         ]
+
+    # ------------------------------------------------------------------
+    # ReAct agent traces (v2.0)
+    # ------------------------------------------------------------------
+
+    def save_react_run(
+        self,
+        *,
+        run_id: str | None = None,
+        goal: str,
+        status: str,
+        steps_used: int,
+        max_steps: int,
+        tokens_used: int,
+        token_budget: int,
+        estimated_cost_usd: float,
+        final_answer: str,
+        trace: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        rid = run_id or f"react-{uuid.uuid4().hex[:10]}"
+        now = utc_now_iso()
+        with self._lock:
+            self._conn.execute(
+                """
+                INSERT INTO react_runs (
+                    run_id, goal, status, steps_used, max_steps,
+                    tokens_used, token_budget, estimated_cost_usd,
+                    final_answer, trace_json, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    rid, goal, status, int(steps_used), int(max_steps),
+                    int(tokens_used), int(token_budget), float(estimated_cost_usd),
+                    final_answer, _jdump(trace), now,
+                ),
+            )
+            self._conn.commit()
+        return {
+            "run_id": rid,
+            "goal": goal,
+            "status": status,
+            "steps_used": int(steps_used),
+            "max_steps": int(max_steps),
+            "tokens_used": int(tokens_used),
+            "token_budget": int(token_budget),
+            "estimated_cost_usd": round(float(estimated_cost_usd), 6),
+            "final_answer": final_answer,
+            "trace": trace,
+            "created_at": now,
+        }
+
+    def list_react_runs(self, limit: int = 20) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT * FROM react_runs ORDER BY created_at DESC, rowid DESC LIMIT ?",
+                (max(1, limit),),
+            ).fetchall()
+        return [
+            {
+                "run_id": r["run_id"],
+                "goal": r["goal"],
+                "status": r["status"],
+                "steps_used": r["steps_used"],
+                "max_steps": r["max_steps"],
+                "tokens_used": r["tokens_used"],
+                "token_budget": r["token_budget"],
+                "estimated_cost_usd": r["estimated_cost_usd"],
+                "final_answer": r["final_answer"],
+                "trace": _jload(r["trace_json"], []),
+                "created_at": r["created_at"],
+            }
+            for r in rows
+        ]
+
+    def count_mcp_audit_calls(self) -> int:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT COUNT(*) FROM audit_log WHERE component = 'mcp_server'"
+            ).fetchone()
+        return int(row[0]) if row else 0
